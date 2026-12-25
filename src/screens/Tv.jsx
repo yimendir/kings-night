@@ -9,6 +9,7 @@ import { photoUrl } from '../lib/supabase.js'
 import { Avatar } from '../ui/index.jsx'
 import { buildFeed } from '../features/feed/index.jsx'
 import { karaokeLink, karaokeOf, leaderboard, perfScore } from '../features/karaoke/logic.js'
+import { CARDS, SUIT_GLYPH, nextTurn } from '../features/game/rules.js'
 import './tv.css'
 
 const SANTA = { name: 'Noel Baba', emoji: '🎅', team: 'chicks' }
@@ -82,6 +83,158 @@ function activity(party, feed) {
   }
   rows.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
   return rows.slice(0, 6)
+}
+
+// ---------------------------------------------------------------- voice
+
+const VOICE_MODES = ['off', 'turn', 'all']
+const VOICE_LABEL = { off: '🔇 Ses kapalı', turn: '🔊 Ses: sıra', all: '🔊 Ses: sıra + kart' }
+
+function say(text) {
+  try {
+    const synth = window.speechSynthesis
+    if (!synth) return
+    const u = new SpeechSynthesisUtterance(text)
+    u.lang = 'tr-TR'
+    const voice = synth.getVoices().find((v) => (v.lang || '').toLowerCase().startsWith('tr'))
+    if (voice) u.voice = voice
+    synth.cancel()
+    synth.speak(u)
+  } catch {
+    /* no speech on this browser */
+  }
+}
+
+/** Says whose turn it is (and, in "all" mode, the drawn card) out loud on the TV's computer. */
+function useAnnouncer(mode, game, playersById) {
+  const spoken = useRef({ turn: null, card: null })
+  const turnKey = game?.status === 'playing' ? `${game.turnPlayerId}:${game.turnAt}` : null
+  const cardId = game?.status === 'playing' ? game.card?.id || null : null
+  useEffect(() => {
+    if (mode === 'off' || !game || game.status !== 'playing') return
+    const name = (id) => playersById[id]?.name || 'Sıradaki'
+    if (cardId && cardId !== spoken.current.card) {
+      spoken.current.card = cardId
+      if (mode === 'all') {
+        const def = CARDS[game.card.rank]
+        say(`${name(game.card.by)} çekti. ${def?.title || ''}. ${def?.desc || ''}`)
+      }
+      return
+    }
+    if (!cardId && turnKey && turnKey !== spoken.current.turn) {
+      spoken.current.turn = turnKey
+      say(`${name(game.turnPlayerId)}, sıra sende.`)
+    }
+  }, [mode, turnKey, cardId, game, playersById])
+}
+
+function KingsBoard({ party, game, rows, now }) {
+  const { playersById, players } = party
+  const turn = playersById[game.turnPlayerId]
+  const card = game.card
+  const def = card ? CARDS[card.rank] : null
+  const red = card && (card.suit === 'H' || card.suit === 'D')
+  let nextId = null
+  try {
+    nextId = nextTurn(game.turnPlayerId, players)
+  } catch {
+    nextId = null
+  }
+  const next = nextId && nextId !== game.turnPlayerId ? playersById[nextId] : null
+  const kings = Math.min(4, Number(game.kings) || 0)
+  const rules = Array.isArray(game.rules) ? game.rules : []
+  const qm = game.qm ? playersById[typeof game.qm === 'string' ? game.qm : game.qm.id || game.qm.playerId] : null
+
+  return (
+    <div className="tv-kings">
+      <div className={`tv-kings__stage tv-kings__stage--${def?.tone || 'pine'}`} key={card ? card.id : `t${game.turnAt}`}>
+        {card ? (
+          <>
+            <div className={`tv-playcard${red ? ' tv-playcard--red' : ''}`}>
+              <span className="tv-playcard__rank">{card.rank === 'JOKER' ? '★' : card.rank}</span>
+              <span className="tv-playcard__suit">{card.rank === 'JOKER' ? 'JOKER' : SUIT_GLYPH[card.suit] || ''}</span>
+            </div>
+            <div className="tv-kings__text">
+              <div className="tv-kings__label">{playersById[card.by]?.name || 'Biri'} çekti</div>
+              <div className="tv-kings__big" lang="en">
+                {def?.title || card.rank}
+              </div>
+              <div className="tv-kings__desc">{def?.desc}</div>
+            </div>
+          </>
+        ) : (
+          <>
+            <Avatar player={turn} size={120} className="tv-kings__avatar" />
+            <div className="tv-kings__text">
+              <div className="tv-kings__label">Sıra</div>
+              <div className="tv-kings__big">{turn?.name || 'Masa hazır'}</div>
+              <div className="tv-kings__desc">Kartını çek. Herkes seni bekliyor.</div>
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className="tv-kings__meta">
+        <div className="tv-kings__chip">
+          <span className="tv-kings__chiplabel">King’s Cup</span>
+          <span className="tv-kings__crowns">
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} className={i < kings ? 'on' : ''}>
+                👑
+              </span>
+            ))}
+          </span>
+        </div>
+        {card && turn && (
+          <div className="tv-kings__chip">
+            <span className="tv-kings__chiplabel">Sıra</span>
+            <span className="tv-kings__chipvalue">{turn.name}</span>
+          </div>
+        )}
+        {next && (
+          <div className="tv-kings__chip">
+            <span className="tv-kings__chiplabel">Sonra</span>
+            <span className="tv-kings__chipvalue">{next.name}</span>
+          </div>
+        )}
+        {qm && (
+          <div className="tv-kings__chip">
+            <span className="tv-kings__chiplabel">Question master</span>
+            <span className="tv-kings__chipvalue">{qm.name}</span>
+          </div>
+        )}
+        <div className="tv-kings__chip">
+          <span className="tv-kings__chiplabel">Kart</span>
+          <span className="tv-kings__chipvalue">{game.drawCount || 0}</span>
+        </div>
+      </div>
+
+      {rules.length > 0 && (
+        <div className="tv-kings__rules">
+          <span className="tv-kings__chiplabel">Aktif kurallar</span>
+          {rules.slice(-4).map((r, i) => (
+            <span className="tv-kings__rule" key={r.id || i}>
+              {typeof r === 'string' ? r : r.text}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="tv__feed">
+        {rows.slice(0, 2).map((r) => (
+          <div className="tv-line" key={r.key}>
+            <span className="tv-line__icon">{r.icon}</span>
+            {r.who && <Avatar player={r.who} size={40} />}
+            <span className="tv-line__text">
+              {r.text}
+              {r.hint && <span className="tv-line__hint"> · {r.hint}</span>}
+            </span>
+            <span className="tv-line__time">{ago(r.at, now)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 function Stat({ value, label }) {
@@ -177,6 +330,38 @@ export default function Tv() {
   const shownComments = shownKey ? (feed.comments.get(shownKey) || []).length : 0
 
   const game = docs.game?.data
+  const kingsMode = game?.status === 'playing' && !stage
+  const [voice, setVoice] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem('kn:tv-voice')
+      return VOICE_MODES.includes(saved) ? saved : 'off'
+    } catch {
+      return 'off'
+    }
+  })
+  // Browsers only speak after someone has touched the page once.
+  const [armed, setArmed] = useState(false)
+  useEffect(() => {
+    const arm = () => setArmed(true)
+    window.addEventListener('pointerdown', arm, { once: true })
+    window.addEventListener('keydown', arm, { once: true })
+    return () => {
+      window.removeEventListener('pointerdown', arm)
+      window.removeEventListener('keydown', arm)
+    }
+  }, [])
+  useAnnouncer(armed ? voice : 'off', game, playersById)
+  function cycleVoice() {
+    const next = VOICE_MODES[(VOICE_MODES.indexOf(voice) + 1) % VOICE_MODES.length]
+    setVoice(next)
+    try {
+      window.localStorage.setItem('kn:tv-voice', next)
+    } catch {
+      /* private mode */
+    }
+    if (next !== 'off') say(next === 'turn' ? 'Ses açık. Sırayı söyleyeceğim.' : 'Ses açık. Sırayı ve kartı söyleyeceğim.')
+    else window.speechSynthesis?.cancel()
+  }
   const kingsAt = party.party?.settings?.kings_at
   const wait = kingsAt ? new Date(kingsAt).getTime() - now : 0
   const group = feed.group
@@ -237,13 +422,22 @@ export default function Tv() {
           <p className="tv__lead">Fotoğraflar, gizli görevler, dedikodular ve Kings. Hepsi telefonunda.</p>
         </header>
 
+        <button type="button" className={`tv-voice${voice !== 'off' && !armed ? ' tv-voice--warn' : ''}`} onClick={cycleVoice}>
+          {voice !== 'off' && !armed ? '🔈 Ses için ekrana bir kez tıkla' : VOICE_LABEL[voice]}
+        </button>
+
+        {kingsMode && <KingsBoard party={party} game={game} rows={rows} now={now} />}
+
+        {!kingsMode && (
         <div className="tv__stats">
           <Stat value={players.length} label="kişi" />
           <Stat value={photos.length} label="fotoğraf" />
           <Stat value={quotes.length} label="dedikodu" />
           <Stat value={cards} label="kart" />
         </div>
+        )}
 
+        {!kingsMode && (
         <div className="tv__body">
           <div className="tv-show">
             {shown ? (
@@ -343,6 +537,7 @@ export default function Tv() {
             </div>
           </div>
         </div>
+        )}
       </section>
     </div>
   )
