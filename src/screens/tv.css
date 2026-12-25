@@ -1142,3 +1142,9 @@
     transform: translateX(-50%) scale(1.05);
   }
 }
+
+.tv-break__title--clock {
+  font-size: calc(var(--u) * 26);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}

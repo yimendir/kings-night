@@ -366,6 +366,11 @@ export default function Tv() {
     }
   }
 
+  // Break screen. With an end time it shows a live countdown and clears itself when it hits zero.
+  const breakUntil = party.party?.settings?.tv_break_until
+  const breakLeft = breakUntil ? new Date(breakUntil).getTime() - now : 0
+  const breakOn = !!party.party?.settings?.tv_break && (!breakUntil || breakLeft > 0)
+
   const game = docs.game?.data
   const kingsMode = game?.status === 'playing' && !stage
   const [voice, setVoice] = useState(() => {
@@ -439,14 +444,24 @@ export default function Tv() {
       )}
       <div className="tv__glow" aria-hidden="true" />
 
-      {party.party?.settings?.tv_break && (
+      {breakOn && (
         <div className="tv-break">
-          <div className="tv-break__icons" aria-hidden="true">
-            🚽 🚬
-          </div>
-          <div className="tv-break__title">Moladayız</div>
-          <div className="tv-break__sub">{party.party.settings.tv_break}</div>
-          <div className="tv-break__note">Kings birazdan kaldığı yerden devam ediyor</div>
+          {breakLeft > 0 ? (
+            <>
+              <div className="tv-break__sub">Kings başlıyor</div>
+              <div className="tv-break__title tv-break__title--clock">{clock(breakLeft)}</div>
+              <div className="tv-break__note">Bardağını doldur, yerine geç</div>
+            </>
+          ) : (
+            <>
+              <div className="tv-break__icons" aria-hidden="true">
+                🚽 🚬
+              </div>
+              <div className="tv-break__title">Moladayız</div>
+              <div className="tv-break__sub">{party.party.settings.tv_break}</div>
+              <div className="tv-break__note">Kings birazdan kaldığı yerden devam ediyor</div>
+            </>
+          )}
         </div>
       )}
 
