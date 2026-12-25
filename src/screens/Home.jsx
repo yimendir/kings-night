@@ -1,14 +1,14 @@
-import { useState } from 'react'
-import { api, useParty } from '../lib/store.js'
+import { useEffect, useState } from 'react'
+import { api, serverNow, useParty } from '../lib/store.js'
 import { navigate } from '../lib/router.js'
 import { Avatar, Button, Sheet, toast } from '../ui/index.jsx'
 import { features } from '../features/index.js'
 import { ProfileFields } from './Join.jsx'
 
-// Order is the hierarchy: the game, then the one thing everyone should do (add a photo), then the
-// live stream of it, then the two personal ones, and the locked recap last and smallest.
+// Order is the hierarchy: a slim Kings row (with its countdown until the game opens), the gallery,
+// my secret mission, the live stream, then gossip and the locked recap.
 const TILES = [
-  { route: 'game', icon: '🃏', title: 'Kings', tone: 'pine', kind: 'hero', fallback: 'Kart çek, kurala uy' },
+  { route: 'game', icon: '🃏', title: 'Kings', tone: 'pine', kind: 'top', fallback: 'Kart çek, kurala uy' },
   {
     route: 'photos',
     icon: '📸',
@@ -21,11 +21,34 @@ const TILES = [
         : 'Henüz fotoğraf yok. İlkini sen ekle.',
     cta: '📸 Fotoğraf ekle',
   },
+  {
+    route: 'missions',
+    icon: '🎯',
+    label: 'Sadece senin bildiğin',
+    title: 'Gizli görevin',
+    tone: 'berry',
+    kind: 'wide',
+    fallback: 'Görevini aç, kimseye gösterme',
+    cta: 'Görevini aç',
+  },
   { route: 'feed', icon: '⚡', title: 'Canlı akış', tone: 'night', kind: 'live', fallback: 'Fotoğraflar ve yazılanlar, anında' },
-  { route: 'missions', icon: '🎯', title: 'Görevim', tone: 'berry', fallback: 'Sadece senin bildiğin', cta: 'Görevini aç' },
   { route: 'quotes', icon: '👂', title: 'Overheard', tone: 'gold', sub: 'Dedikoduları buraya yaz', cta: 'Yaz' },
-  { route: 'wrapped', icon: '🔒', openIcon: '🎁', title: 'Wrapped', tone: 'night', kind: 'row', fallback: 'Gece sonunda açılır' },
+  { route: 'wrapped', icon: '🔒', openIcon: '🎁', title: 'Wrapped', tone: 'night', kind: 'half', fallback: 'Gece sonunda açılır' },
 ]
+
+/** ms until the hosts open the card game (0 once it is time, or when no time is set). */
+function kingsWait(party) {
+  const at = party.party?.settings?.kings_at
+  if (!at) return 0
+  return Math.max(0, new Date(at).getTime() - serverNow())
+}
+
+function clock(ms) {
+  const total = Math.ceil(ms / 1000)
+  const m = Math.floor(total / 60)
+  const s = total % 60
+  return `${m}:${String(s).padStart(2, '0')}`
+}
 
 function tileInfo(route, party) {
   try {
@@ -45,13 +68,15 @@ function Tile({ tile, party }) {
     'kn-card',
     tone && `kn-card--${tone}`,
     tile.kind && `sc-tile--${tile.kind}`,
-    tile.kind === 'row' && !wrappedOpen && 'sc-tile--locked',
+    tile.route === 'wrapped' && !wrappedOpen && 'sc-tile--locked',
     info.highlight && 'sc-tile--pulse',
   ]
     .filter(Boolean)
     .join(' ')
-  const badge =
-    tile.kind !== 'spot' && info.badge != null && info.badge !== '' && info.badge !== 0 ? info.badge : null
+  const wait = tile.route === 'game' ? kingsWait(party) : 0
+  const soon = wait > 0
+  let badge = tile.kind !== 'spot' && info.badge != null && info.badge !== '' && info.badge !== 0 ? info.badge : null
+  if (soon) badge = `⏳ ${clock(wait)}`
   return (
     <button className={classes} onClick={() => navigate(tile.route)}>
       <span className="sc-tile__top">
@@ -64,7 +89,9 @@ function Tile({ tile, party }) {
         {tile.label && <span className="sc-tile__label">{tile.label}</span>}
         <span className="sc-tile__title">{tile.title}</span>
         <span className="sc-tile__sub">
-          {(typeof tile.sub === 'function' ? tile.sub(party) : tile.sub) || info.subtitle || tile.fallback}
+          {soon
+            ? `${Math.ceil(wait / 60000)} dk sonra başlıyor`
+            : (typeof tile.sub === 'function' ? tile.sub(party) : tile.sub) || info.subtitle || tile.fallback}
         </span>
         {tile.cta && <span className="sc-tile__cta">{tile.cta}</span>}
       </span>
@@ -104,6 +131,13 @@ export default function Home() {
   const { me, players, online, isHost } = party
   const [profile, setProfile] = useState(false)
   const hostInfo = isHost ? tileInfo('host', party) : null
+  const counting = kingsWait(party) > 0
+  const [, setTick] = useState(0)
+  useEffect(() => {
+    if (!counting) return undefined
+    const t = window.setInterval(() => setTick((n) => n + 1), 1000)
+    return () => window.clearInterval(t)
+  }, [counting])
   const here = players.filter((p) => online.includes(p.id)).length
 
   return (
@@ -112,7 +146,7 @@ export default function Home() {
         <button className="sc-home__me" onClick={() => setProfile(true)} aria-label="Profilini düzenle">
           <Avatar player={me} size={46} />
           <span className="stack" style={{ '--gap': '1px' }}>
-            <span className="t-tiny t-muted">{party.party.name}</span>
+            <span className="sc-home__party">{party.party.name}</span>
             <span className="sc-home__name">Selam, {me.name}</span>
           </span>
         </button>

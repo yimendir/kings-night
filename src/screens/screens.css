@@ -325,6 +325,7 @@
 
 /* slim full-width rows: the live feed and the recap */
 .sc-tile--live,
+.sc-tile--top,
 .sc-tile--row {
   grid-column: 1 / -1;
   min-height: 0;
@@ -391,4 +392,74 @@
       0 0 0 6px rgba(243, 197, 97, 0.2),
       0 22px 50px -18px rgba(243, 197, 97, 0.75);
   }
+}
+
+/* slim Kings row on top */
+.sc-tile--top {
+  border: 0;
+  padding: 14px 18px;
+}
+.sc-tile--top .sc-tile__top {
+  order: 2;
+  margin-left: auto;
+  align-items: center;
+  gap: 10px;
+  flex-direction: row-reverse;
+}
+.sc-tile--top .sc-tile__icon {
+  font-size: 30px;
+}
+.sc-tile--top .sc-tile__title {
+  font-size: 24px;
+}
+.sc-tile--top .kn-chip {
+  height: 32px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* a full-width tile with a normal height (the secret mission) */
+.sc-tile--wide {
+  grid-column: 1 / -1;
+  min-height: 0;
+  padding: 18px 20px;
+  flex-direction: row-reverse;
+  align-items: stretch;
+  gap: 12px;
+}
+.sc-tile--wide .sc-tile__top {
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.sc-tile--wide .sc-tile__icon {
+  font-size: 42px;
+}
+.sc-tile--wide .sc-tile__text {
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+}
+.sc-tile--wide .sc-tile__title {
+  font-size: 25px;
+}
+.sc-tile--wide .sc-tile__label {
+  color: rgba(255, 255, 255, 0.82);
+}
+.sc-tile--half {
+  min-height: 0;
+  border: 1px solid var(--line);
+}
+.sc-tile--spot {
+  padding: 18px 20px;
+}
+.sc-home__party {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
 }
