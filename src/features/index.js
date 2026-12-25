@@ -5,5 +5,6 @@ import * as photos from './photos/index.jsx'
 import * as quotes from './quotes/index.jsx'
 import * as wrapped from './wrapped/index.jsx'
 import * as host from './host/index.jsx'
+import * as feed from './feed/index.jsx'
 
-export const features = { game, missions, photos, quotes, wrapped, host }
+export const features = { game, missions, photos, quotes, wrapped, host, feed }

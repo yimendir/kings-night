@@ -245,3 +245,41 @@
     transform: rotate(9deg) translateY(-4px);
   }
 }
+
+.sc-tile--short {
+  min-height: 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+}
+.sc-tile--short .sc-tile__top {
+  flex-direction: row-reverse;
+  align-items: center;
+  order: 2;
+  margin-left: auto;
+}
+.sc-tile--short .sc-tile__icon {
+  display: none;
+}
+.sc-tile--short .sc-tile__text {
+  min-width: 0;
+}
+.sc-tile--short .sc-tile__text::before {
+  content: '⚡ CANLI';
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+.sc-tile--short .sc-tile__title {
+  font-size: 22px;
+}
+.sc-tile--short .sc-tile__sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 62vw;
+}

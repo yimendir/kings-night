@@ -7,6 +7,7 @@ import { ProfileFields } from './Join.jsx'
 
 const TILES = [
   { route: 'game', icon: '🃏', title: 'Kings', tone: 'pine', wide: true, fallback: 'Kart çek, kurala uy' },
+  { route: 'feed', icon: '⚡', title: 'Canlı akış', tone: 'night', wide: true, short: true, fallback: 'Fotoğraflar ve yazılanlar, anında' },
   { route: 'missions', icon: '🎯', title: 'Görevim', tone: 'berry', fallback: 'Sadece senin bildiğin' },
   { route: 'photos', icon: '📸', title: 'Fotoğraf', tone: 'frost', fallback: 'Çek, arşive düşsün' },
   { route: 'quotes', icon: '💬', title: 'Duydum', tone: 'gold', fallback: 'Bir cümle yakala' },
@@ -27,7 +28,7 @@ function Tile({ tile, party }) {
   const tone = tile.route === 'wrapped' && party.party?.wrapped_open ? 'aurora' : tile.tone
   return (
     <button
-      className={`sc-tile kn-card kn-card--${tone}${tile.wide ? ' sc-tile--wide' : ''}${info.highlight ? ' sc-tile--pulse' : ''}`}
+      className={`sc-tile kn-card kn-card--${tone}${tile.wide ? ' sc-tile--wide' : ''}${tile.short ? ' sc-tile--short' : ''}${info.highlight ? ' sc-tile--pulse' : ''}`}
       onClick={() => navigate(tile.route)}
     >
       <span className="sc-tile__top">
