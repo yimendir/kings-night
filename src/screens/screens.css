@@ -463,3 +463,16 @@
   text-overflow: ellipsis;
   max-width: 200px;
 }
+
+/* the karaoke row */
+.sc-tile--row.kn-card--night {
+  background: linear-gradient(135deg, #3a0f28 0%, #5c1840 60%, #7a2a3a 110%);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.sc-tile--row .sc-tile__title {
+  font-size: 20px;
+}
+.sc-tile--row .sc-tile__top {
+  flex-direction: row-reverse;
+  gap: 10px;
+}

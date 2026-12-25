@@ -3,11 +3,12 @@
 // stays a number), so the only way to see more is to scan.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import QRCode from 'qrcode'
-import { serverNow, useParty } from '../lib/store.js'
+import { serverNow, useParty, useSignal } from '../lib/store.js'
 import { partyUrl } from '../lib/router.js'
 import { photoUrl } from '../lib/supabase.js'
 import { Avatar } from '../ui/index.jsx'
 import { buildFeed } from '../features/feed/index.jsx'
+import { karaokeOf, leaderboard, perfScore } from '../features/karaoke/logic.js'
 import './tv.css'
 
 const SANTA = { name: 'Noel Baba', emoji: '🎅', team: 'chicks' }
@@ -124,6 +125,22 @@ export default function Tv() {
   const rows = useMemo(() => activity(party, feed), [party, feed])
   const cards = useMemo(() => events.filter((e) => e.kind === 'draw').length, [events])
 
+  const k = karaokeOf(party)
+  const stage = k.current
+  const [mic, setMic] = useState(0)
+  const [claps, setClaps] = useState(0)
+  useSignal('kmic', (p) => setMic(Number(p?.level) || 0))
+  useSignal('kclap', () => setClaps((c) => Math.min(30, c + 1)))
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      setClaps((c) => Math.max(0, c - 1))
+      setMic((m) => m * 0.8)
+    }, 500)
+    return () => window.clearInterval(t)
+  }, [])
+  const top = useMemo(() => leaderboard(k.history, events)[0], [k.history, events])
+  const stageScore = stage ? perfScore(stage.id, events) : null
+
   const game = docs.game?.data
   const kingsAt = party.party?.settings?.kings_at
   const wait = kingsAt ? new Date(kingsAt).getTime() - now : 0
@@ -131,7 +148,13 @@ export default function Tv() {
   const group = feed.group
 
   let kings
-  if (wait > 0) {
+  if (stage) {
+    const singer = playersById[stage.playerId]?.name || 'Biri'
+    kings =
+      stage.phase === 'voting'
+        ? { label: '🎤 Karaoke · puanlama', big: singer, sub: `${stageScore.voters} oy geldi. Puan vermek için QR’ı okut`, stage: true }
+        : { label: '🎤 Karaoke · sahnede', big: singer, sub: stage.song, stage: true }
+  } else if (wait > 0) {
     kings = { label: 'Kings başlıyor', big: clock(wait), sub: 'Kart oyununa oturmak için QR’ı okut' }
   } else if (game?.status === 'playing') {
     kings = { label: 'Kings oynanıyor', big: playersById[game.turnPlayerId]?.name || 'Masa hazır', sub: 'Sıra onda. Masaya oturmak için QR’ı okut' }
@@ -175,10 +198,25 @@ export default function Tv() {
         </div>
 
         <div className="tv__row">
-          <div className="tv-card tv-card--kings">
+          <div className={`tv-card ${kings.stage ? 'tv-card--stage' : 'tv-card--kings'}`}>
             <div className="tv-card__label">{kings.label}</div>
             <div className="tv-card__big">{kings.big}</div>
             <div className="tv-card__sub">{kings.sub}</div>
+            {kings.stage && stage.phase === 'singing' && (
+              <div className="tv-meters">
+                <div className="tv-meter">
+                  <span style={{ width: `${Math.round(mic * 100)}%` }} />
+                </div>
+                <div className="tv-meter tv-meter--clap">
+                  <span style={{ width: `${Math.round((claps / 30) * 100)}%` }} />
+                </div>
+              </div>
+            )}
+            {!kings.stage && top && (
+              <div className="tv-card__sub">
+                🎤 Karaoke lideri: {playersById[top.playerId]?.name || 'Biri'} · {top.total} puan
+              </div>
+            )}
           </div>
 
           <div className="tv-card tv-card--photo">

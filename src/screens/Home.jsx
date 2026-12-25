@@ -31,6 +31,7 @@ const TILES = [
     fallback: 'Görevini aç, kimseye gösterme',
     cta: 'Görevini aç',
   },
+  { route: 'karaoke', icon: '🎤', title: 'Karaoke', tone: 'night', kind: 'row', fallback: 'Sıraya gir, salon puanlasın' },
   { route: 'feed', icon: '⚡', title: 'Canlı akış', tone: 'night', kind: 'live', fallback: 'Fotoğraflar ve yazılanlar, anında' },
   { route: 'quotes', icon: '👂', title: 'Overheard', tone: 'gold', sub: 'Dedikoduları buraya yaz', cta: 'Yaz' },
   { route: 'wrapped', icon: '🔒', openIcon: '🎁', title: 'Wrapped', tone: 'night', kind: 'half', fallback: 'Gece sonunda açılır' },

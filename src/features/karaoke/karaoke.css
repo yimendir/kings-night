@@ -1,0 +1,247 @@
+/* Karaoke. Prefix: kr- */
+
+.kr-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(135deg, #4a1030 0%, #7a1d4f 45%, #c0483a 110%);
+  position: relative;
+  overflow: hidden;
+}
+.kr-stage--empty {
+  background: var(--g-night);
+  border: 1px solid var(--line);
+}
+.kr-stage__label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+}
+.kr-stage__who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.kr-stage__name {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.kr-stage__song {
+  font-size: 16px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.86);
+  overflow-wrap: anywhere;
+}
+.kr-stage__note {
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+}
+.kr-stage__live {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.kr-meter {
+  height: 14px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+.kr-meter span {
+  display: block;
+  height: 100%;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #f3c561, #ffe7a6);
+  transition: width 0.25s linear;
+}
+.kr-meter--clap {
+  height: 8px;
+}
+.kr-meter--clap span {
+  background: linear-gradient(90deg, #ffffff, #ffd0d6);
+  transition: width 0.4s var(--ease);
+}
+
+.kr-clap {
+  height: 84px;
+  border-radius: var(--r-lg);
+  background: #fff;
+  color: #2a0d1c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform 0.08s var(--ease);
+}
+.kr-clap:active {
+  transform: scale(0.95);
+}
+.kr-clap__icon {
+  font-size: 34px;
+}
+
+.kr-stars {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.kr-star {
+  flex: 1;
+  height: 64px;
+  border-radius: var(--r-md);
+  background: rgba(0, 0, 0, 0.28);
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 34px;
+  line-height: 1;
+  transition: transform 0.12s var(--ease), color 0.12s, background 0.12s;
+}
+.kr-star:active {
+  transform: scale(0.9);
+}
+.kr-star[aria-pressed='true'] {
+  color: var(--gold);
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.kr-hostrow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kr-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.kr-result__name {
+  font-weight: 700;
+}
+.kr-result__song {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.kr-result__score,
+.kr-score {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.kr-score {
+  font-size: 22px;
+}
+
+.kr-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+}
+.kr-add__input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 500;
+}
+.kr-add__input::placeholder {
+  color: var(--faint);
+}
+
+.kr-pos {
+  flex: none;
+  width: 24px;
+  text-align: center;
+  font-weight: 800;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.kr-row__name {
+  display: block;
+  font-weight: 700;
+  font-size: 15px;
+}
+.kr-row__song {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.kr-row__x {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  font-size: 22px;
+  color: var(--faint);
+}
+
+.kr-pill {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + 76px);
+  transform: translateX(-50%);
+  z-index: 240;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  height: 50px;
+  padding: 0 8px 0 16px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(135deg, #7a1d4f, #c0483a);
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 650;
+  box-shadow: var(--shadow);
+  animation: kr-rise 0.35s var(--ease) both;
+}
+.kr-pill--strong {
+  background: var(--g-gold);
+  color: #2a1c02;
+}
+.kr-pill__text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kr-pill__go {
+  flex: none;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+}
+@keyframes kr-rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+}

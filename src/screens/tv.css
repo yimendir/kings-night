@@ -397,3 +397,33 @@
 .tv-stat__n {
   font-size: calc(var(--u) * 3.1);
 }
+
+/* karaoke on the big screen */
+.tv-card--stage {
+  background: linear-gradient(135deg, #4a1030 0%, #7a1d4f 45%, #c0483a 110%);
+}
+.tv-meters {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.5);
+  margin-top: calc(var(--u) * 0.6);
+}
+.tv-meter {
+  height: calc(var(--u) * 1.1);
+  border-radius: calc(var(--u) * 1.1);
+  background: rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+.tv-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f3c561, #ffe7a6);
+  transition: width 0.3s linear;
+}
+.tv-meter--clap {
+  height: calc(var(--u) * 0.7);
+}
+.tv-meter--clap span {
+  background: linear-gradient(90deg, #ffffff, #ffd0d6);
+}
