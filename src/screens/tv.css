@@ -1352,3 +1352,31 @@
   padding: calc(var(--u) * 0.8);
   image-rendering: pixelated;
 }
+
+/* Overheard screen fit pass: one-line title, everything inside the frame */
+.tv-gossip {
+  padding: calc(var(--u) * 3) calc(var(--u) * 4.5);
+}
+.tv-gossip__text {
+  gap: calc(var(--u) * 1.1);
+}
+.tv-gossip__title {
+  font-size: calc(var(--u) * 10.5);
+  white-space: nowrap;
+}
+.tv-gossip__sub {
+  font-size: calc(var(--u) * 2.3);
+}
+.tv-gossip__n {
+  font-size: calc(var(--u) * 7);
+}
+.tv-gossip__count {
+  font-size: calc(var(--u) * 2.6);
+}
+.tv-gossip__how {
+  font-size: calc(var(--u) * 1.9);
+}
+.tv-gossip__qr img {
+  width: calc(var(--u) * 20);
+  height: calc(var(--u) * 20);
+}
