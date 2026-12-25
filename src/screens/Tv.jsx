@@ -340,6 +340,32 @@ export default function Tv() {
   const shownLikes = shownKey ? Object.values(feed.reactions.get(shownKey) || {}).reduce((n, l) => n + l.length, 0) : 0
   const shownComments = shownKey ? (feed.comments.get(shownKey) || []).length : 0
 
+  // Full screen needs a click from someone at the computer: offer it until it is on.
+  const [full, setFull] = useState(() => !!document.fullscreenElement)
+  useEffect(() => {
+    const sync = () => setFull(!!document.fullscreenElement)
+    const onKey = (e) => {
+      if (e.key === 'f' || e.key === 'F') toggleFull()
+    }
+    document.addEventListener('fullscreenchange', sync)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('fullscreenchange', sync)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [])
+  function toggleFull() {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen?.()
+      else {
+        const el = document.documentElement
+        ;(el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)
+      }
+    } catch {
+      /* not allowed here */
+    }
+  }
+
   const game = docs.game?.data
   const kingsMode = game?.status === 'playing' && !stage
   const [voice, setVoice] = useState(() => {
@@ -405,7 +431,12 @@ export default function Tv() {
   }
 
   return (
-    <div className={`tv${kingsMode ? ' tv--kings' : ''}`}>
+    <div className={`tv${kingsMode ? ' tv--kings' : ''}`} onDoubleClick={toggleFull}>
+      {!full && (
+        <button type="button" className="tv-full" onClick={toggleFull}>
+          ⛶ Tam ekran yap
+        </button>
+      )}
       <div className="tv__glow" aria-hidden="true" />
 
       {party.party?.settings?.tv_break && (
