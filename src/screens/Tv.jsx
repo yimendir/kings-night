@@ -12,6 +12,22 @@ import { karaokeLink, karaokeOf, leaderboard, perfScore } from '../features/kara
 import './tv.css'
 
 const SANTA = { name: 'Noel Baba', emoji: '🎅', team: 'chicks' }
+const CARD_TITLES = {
+  A: 'Waterfall',
+  2: 'Two is you',
+  3: 'Three is me',
+  4: 'Four is floor',
+  5: 'Five is guys',
+  6: 'Six is chicks',
+  7: 'Seven is heaven',
+  8: 'Eight is mate',
+  9: 'Nine is rhyme',
+  10: 'Categories',
+  J: 'Make a rule',
+  Q: 'Question master',
+  K: 'King',
+  JOKER: 'Cheers',
+}
 
 function ago(iso, now) {
   const s = Math.max(0, (now - new Date(iso).getTime()) / 1000)
@@ -175,7 +191,20 @@ export default function Tv() {
   } else if (wait > 0) {
     kings = { label: 'Kings başlıyor', big: clock(wait), sub: 'Kart oyununa oturmak için QR’ı okut' }
   } else if (game?.status === 'playing') {
-    kings = { label: 'Kings oynanıyor', big: playersById[game.turnPlayerId]?.name || 'Masa hazır', sub: 'Sıra onda. Masaya oturmak için QR’ı okut' }
+    const open = game.card
+    const title = open?.rank ? CARD_TITLES[open.rank] || open.rank : null
+    const crowns = `👑 ${Math.min(4, Number(game.kings) || 0)}/4`
+    kings = open
+      ? {
+          label: `Kings · açık kart · ${crowns}`,
+          big: title,
+          sub: `${playersById[open.by]?.name || playersById[game.turnPlayerId]?.name || 'Biri'} çekti`,
+        }
+      : {
+          label: `Kings · sıra kimde · ${crowns}`,
+          big: playersById[game.turnPlayerId]?.name || 'Masa hazır',
+          sub: 'Kart çekmesi bekleniyor',
+        }
   } else {
     kings = { label: 'Kings', big: 'Masa açık', sub: 'İlk kartı çekmek için QR’ı okut' }
   }
