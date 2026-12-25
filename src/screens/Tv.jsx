@@ -375,6 +375,7 @@ export default function Tv() {
   // The hosts can pin the TV to one thing ("arena"), so it does not wander between fights.
   const tvMode = party.party?.settings?.tv_mode || 'auto'
   const arenaLobby = !arenaOn && tvMode === 'arena'
+  const gossipOn = !arenaOn && tvMode === 'overheard'
   const lastRank =
     arena.status === 'done' && arena.winner
       ? [arena.winner, ...[...arena.order].reverse().filter((id) => id !== arena.winner)]
@@ -502,6 +503,30 @@ export default function Tv() {
                 okut
               </span>
               <img src={qr} alt="Partiye giriş QR kodu" />
+            </div>
+          )}
+        </div>
+      )}
+
+      {gossipOn && (
+        <div className="tv-gossip">
+          <div className="tv-gossip__text">
+            <div className="tv-gossip__label">Overheard</div>
+            <div className="tv-gossip__title">Ne duydun?</div>
+            <div className="tv-gossip__sub">
+              Bu gece kulağına çalınan en iyi cümleyi telefonundan yaz. Kimin yazdığı görünmez. Gece sonunda hepsi
+              birden açılacak.
+            </div>
+            <div className="tv-gossip__count" key={quotes.length}>
+              <span className="tv-gossip__n">{quotes.length}</span>
+              <span>dedikodu yakalandı</span>
+            </div>
+            <div className="tv-gossip__how">Ana ekran → 👂 Overheard → yaz → Yakaladım</div>
+          </div>
+          {qr && (
+            <div className="tv-gossip__qr">
+              <img src={qr} alt="Partiye giriş QR kodu" />
+              <span>Daha girmediysen okut</span>
             </div>
           )}
         </div>

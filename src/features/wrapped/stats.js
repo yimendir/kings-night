@@ -599,8 +599,8 @@ export function computeStats(input) {
     totals,
     sips: withPerson(rank(sipsBy)).map((r) => ({ ...r, value: Math.round(r.value) })).filter((r) => r.value > 0),
     targeted: {
-      top: targetedTop ? { person: person(targetedTop.id), value: targetedTop.value } : null,
-      picker: pickerTop ? { person: person(pickerTop.id), value: pickerTop.value } : null,
+      top: targetedTop && targetedTop.value >= 3 ? { person: person(targetedTop.id), value: targetedTop.value } : null,
+      picker: pickerTop && pickerTop.value >= 3 ? { person: person(pickerTop.id), value: pickerTop.value } : null,
     },
     kingscup: withPerson(rank(cupBy)),
     seven: withPerson(rank(sevenBy)),

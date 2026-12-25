@@ -3,18 +3,20 @@
 import { useState } from 'react'
 import { api, serverNow, useParty } from '../lib/store.js'
 import { navigate } from '../lib/router.js'
-import { Button, Empty, Screen, Segment, toast } from '../ui/index.jsx'
+import { Button, Empty, Screen, toast } from '../ui/index.jsx'
 import { arenaOf, resetArena, startArena } from '../features/arena/logic.js'
 
 const MODES = [
-  { value: 'auto', label: 'Otomatik' },
-  { value: 'arena', label: 'Arena' },
-  { value: 'board', label: 'Normal' },
+  { value: 'auto', label: '✨ Otomatik' },
+  { value: 'board', label: '📸 Normal' },
+  { value: 'arena', label: '⚔️ Arena' },
+  { value: 'overheard', label: '👂 Overheard' },
 ]
 const MODE_HINT = {
   auto: 'Kings oynanırken Kings, yoksa QR ve fotoğraflar.',
   arena: 'Televizyon Arena’da sabit. Dövüşler arasında bekleme ekranı durur.',
   board: 'Hep QR, fotoğraflar ve canlı hareketler. Kings başlasa da değişmez.',
+  overheard: 'Dev bir “Ne duydun?” daveti ve canlı dedikodu sayacı. İstediğin kadar açık kalır.',
 }
 
 function iso(ms) {
@@ -66,7 +68,20 @@ export default function Remote() {
   return (
     <Screen title="TV kumandası" subtitle="Televizyondaki ekranı buradan yönet">
       <div className="t-label">Televizyon ne göstersin</div>
-      <Segment options={MODES} value={mode} onChange={(v) => run('mode', () => set({ tv_mode: v }), 'Televizyon değişti')} />
+      <div className="rm-modes">
+        {MODES.map((m) => (
+          <button
+            key={m.value}
+            type="button"
+            className="rm-mode"
+            aria-pressed={mode === m.value}
+            disabled={!!busy}
+            onClick={() => run('mode', () => set({ tv_mode: m.value }), 'Televizyon değişti')}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
       <p className="t-small t-muted">{MODE_HINT[mode]}</p>
 
       <div className="t-label">Mola ekranı</div>
