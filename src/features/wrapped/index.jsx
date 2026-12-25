@@ -6,6 +6,8 @@ import { useParty, getParty } from '../../lib/store.js'
 import { navigate, partyUrl, useRoute } from '../../lib/router.js'
 import { Screen, Button, Empty, Spinner, toast, haptic, celebrate } from '../../ui/index.jsx'
 import { computeStats, buildSlides, fmt } from './stats.js'
+import { makeWrappedCard } from './card.js'
+import { saveBlob } from '../feed/save.js'
 import Story from './Story.jsx'
 import './wrapped.css'
 
@@ -80,6 +82,13 @@ function Recap({ preview, onClose }) {
   const slides = useMemo(() => buildSlides(stats), [stats])
   const onShare = useCallback(() => share(stats.party.name), [stats])
   const onReplay = useCallback(() => setStats(statsOf(getParty())), [])
+  const onSave = useCallback(async () => {
+    try {
+      await saveBlob(await makeWrappedCard(stats), 'wrapped.png', 'Wrapped kartın indirildi')
+    } catch {
+      toast('Kart hazırlanamadı, tekrar dene', { tone: 'error' })
+    }
+  }, [stats])
   return (
     <Story
       slides={slides}
@@ -88,6 +97,7 @@ function Recap({ preview, onClose }) {
       onClose={onClose}
       onShare={onShare}
       onReplay={onReplay}
+      onSave={onSave}
     />
   )
 }

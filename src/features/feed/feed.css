@@ -542,3 +542,25 @@
   font-size: 13.5px;
   font-weight: 700;
 }
+
+.fd-saveall {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.fd-saveall--busy {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.fd-saveall--ready {
+  background: var(--g-gold);
+  color: #2a1c02;
+}

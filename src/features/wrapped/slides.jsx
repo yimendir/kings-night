@@ -523,7 +523,7 @@ function Personal({ slide }) {
   )
 }
 
-function Closer({ slide, onShare, onReplay }) {
+function Closer({ slide, onShare, onReplay, onSave }) {
   return (
     <section className="wr-slide wr-slide--closer">
       <div className="wr-eyebrow">{slide.name}</div>
@@ -537,8 +537,11 @@ function Closer({ slide, onShare, onReplay }) {
       <p className="wr-note">Gece bitti, hikâyesi burada kaldı.</p>
       <div className="wr-spacer wr-spacer--2" />
       <div className="wr-actions">
-        <Button block size="lg" onClick={onShare}>
-          Paylaş
+        <Button block size="lg" onClick={onSave}>
+          ⬇ Wrapped kartımı indir
+        </Button>
+        <Button block variant="secondary" onClick={onShare}>
+          Linki paylaş
         </Button>
         <button type="button" className="wr-glassbtn" onClick={onReplay}>
           Baştan izle
@@ -568,8 +571,8 @@ const SLIDES = {
   closer: Closer,
 }
 
-export default function Slide({ slide, onShare, onReplay }) {
+export default function Slide({ slide, onShare, onReplay, onSave }) {
   const Component = SLIDES[slide.type]
   if (!Component) return null
-  return <Component slide={slide} onShare={onShare} onReplay={onReplay} />
+  return <Component slide={slide} onShare={onShare} onReplay={onReplay} onSave={onSave} />
 }

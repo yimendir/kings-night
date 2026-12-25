@@ -4,6 +4,7 @@ import { useParty, api, serverNow } from '../../lib/store.js'
 import { photoUrl } from '../../lib/supabase.js'
 import { Screen, Button, Chip, Avatar, Sheet, Empty, Spinner, toast, haptic } from '../../ui/index.jsx'
 import Lightbox from './Lightbox.jsx'
+import SaveAll from '../feed/SaveAll.jsx'
 import { CAPTION_MAX, ago, archiveStats, buildGrid, friendlyError, heroRatio, tileRatio } from './logic.js'
 import {
   HOLD_MS,
@@ -374,7 +375,7 @@ export default function PhotosScreen() {
   )
 
   return (
-    <Screen title="Parti galerisi" subtitle={subtitle} footer={dock}>
+    <Screen title="Parti galerisi" subtitle={subtitle} footer={dock} right={<SaveAll photos={photos} />}>
       {cells.length === 0 ? (
         <label htmlFor={me ? CAMERA_ID : undefined} className="kn-card kn-card--aurora ph-first">
           <span className="ph-first__icon" aria-hidden="true">

@@ -34,7 +34,7 @@ function useReducedMotion() {
   return reduced
 }
 
-export default function Story({ slides, title, badge, onClose, onShare, onReplay }) {
+export default function Story({ slides, title, badge, onClose, onShare, onReplay, onSave }) {
   const count = slides.length
   const [index, setIndex] = useState(0)
   const [run, setRun] = useState(0) // bumped to restart the current slide's timer
@@ -163,7 +163,7 @@ export default function Story({ slides, title, badge, onClose, onShare, onReplay
         ))}
         <div className="wr-glow" />
 
-        <Slide key={`${slide.key}:${run}`} slide={slide} onShare={onShare} onReplay={restart} />
+        <Slide key={`${slide.key}:${run}`} slide={slide} onShare={onShare} onReplay={restart} onSave={onSave} />
 
         <div className="wr-chrome">
           <div className="wr-bars" aria-hidden="true">
