@@ -20,6 +20,10 @@ function emit() {
   listeners.forEach((fn) => fn())
 }
 
+function getItems() {
+  return items
+}
+
 function subscribe(fn) {
   listeners.add(fn)
   return () => listeners.delete(fn)
@@ -67,5 +71,5 @@ export function clearAlerts() {
 }
 
 export function useAlerts() {
-  return useSyncExternalStore(subscribe, () => items)
+  return useSyncExternalStore(subscribe, getItems, getItems)
 }

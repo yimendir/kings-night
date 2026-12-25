@@ -41,13 +41,14 @@ export function tile(party) {
   return { badge: photos.length, subtitle: `Son: ${name} · ${ago(last.created_at, serverNow())}` }
 }
 
+/** The server clock, read fresh on every render, with a slow tick so "5 dk önce" keeps moving. */
 function useNow(everyMs = 20000) {
-  const [now, setNow] = useState(() => serverNow())
+  const [, setTick] = useState(0)
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(serverNow()), everyMs)
+    const timer = window.setInterval(() => setTick((n) => n + 1), everyMs)
     return () => window.clearInterval(timer)
   }, [everyMs])
-  return now
+  return serverNow()
 }
 
 // ---------------------------------------------------------------- one cell of the grid
@@ -87,13 +88,21 @@ const Tile = memo(function Tile({ cell, hero, author, when, onOpen, onStuck }) {
   else if (busy) label = 'Fotoğraf gönderiliyor'
   else if (broken) label = 'Yüklenemedi, tekrar dene'
 
+  // A div, not a <button>: every browser sizes a div from aspect-ratio, which is what keeps the
+  // grid from jumping while pictures load.
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       className={cx('ph-tile', hero && 'ph-tile--hero', busy && 'ph-tile--busy', failed && 'ph-tile--failed')}
       style={style}
       aria-label={label}
       onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return
+        e.preventDefault()
+        onClick()
+      }}
     >
       {src && !broken && (
         <img
@@ -141,7 +150,7 @@ const Tile = memo(function Tile({ cell, hero, author, when, onOpen, onStuck }) {
           </span>
         </>
       )}
-    </button>
+    </div>
   )
 }, sameTile)
 
@@ -166,6 +175,16 @@ function sameTile(a, b) {
 /** Shown for a few seconds after a single photo: type a note or ignore it, the photo goes either way. */
 function CaptionBar({ item }) {
   const id = item.localId
+
+  // Touching anything else means "no note, thanks": send it now instead of running out the clock.
+  useEffect(() => {
+    const onDown = (e) => {
+      if (!e.target?.closest?.('.ph-cap')) releaseHold(id)
+    }
+    document.addEventListener('pointerdown', onDown, true)
+    return () => document.removeEventListener('pointerdown', onDown, true)
+  }, [id])
+
   return (
     <form
       className="ph-cap"

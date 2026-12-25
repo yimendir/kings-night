@@ -10,6 +10,6 @@ rm -rf .git
 git init -q -b gh-pages
 git add -A
 git -c user.name="deploy" -c user.email="deploy@users.noreply.github.com" commit -q -m "Deploy"
-git push -q -f "$REMOTE" gh-pages
+git -c credential.helper= -c credential.helper='!gh auth git-credential' push -q -f "$REMOTE" gh-pages
 rm -rf .git
 echo "Deployed."

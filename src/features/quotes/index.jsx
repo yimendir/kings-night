@@ -24,13 +24,14 @@ export function tile(party) {
   return total ? { badge: total, subtitle } : { subtitle }
 }
 
+/** The server clock, read fresh on every render, with a slow tick so "5 dk önce" keeps moving. */
 function useNow(everyMs = 20000) {
-  const [now, setNow] = useState(() => serverNow())
+  const [, setTick] = useState(0)
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(serverNow()), everyMs)
+    const timer = window.setInterval(() => setTick((n) => n + 1), everyMs)
     return () => window.clearInterval(timer)
   }, [everyMs])
-  return now
+  return serverNow()
 }
 
 // ---------------------------------------------------------------- composer

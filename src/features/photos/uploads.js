@@ -4,14 +4,15 @@
 // An item goes  preparing -> queued -> uploading -> (gone, the server row took its place)
 //                                              \-> failed -> queued (retry) ...
 // A single fresh photo is "held" for a few seconds so a caption can be added: the tile already
-// shows as sending, the request starts when the hold ends (timer, Gönder, or leaving the screen).
+// shows as sending, the request starts when the hold ends (timer, Gönder, a tap anywhere else,
+// the next photo, leaving the screen or locking the phone).
 import { useSyncExternalStore } from 'react'
 import { api, getParty } from '../../lib/store.js'
 import { toast } from '../../ui/index.jsx'
 import { prepareImage } from './image.js'
 import { CAPTION_MAX, friendlyError } from './logic.js'
 
-export const HOLD_MS = 5000
+export const HOLD_MS = 4000
 const SEND_TIMEOUT_MS = 90000
 const RETRY_PAUSE_MS = 1200
 const MAX_BATCH = 12
@@ -346,4 +347,8 @@ export function forgetPreview(photoId) {
 if (typeof window !== 'undefined') {
   // Signal came back: send what was stuck without making anyone find the retry button.
   window.addEventListener('online', retryFailed)
+  // The phone is being locked or pocketed: stop waiting for a caption and get the photo moving.
+  window.document?.addEventListener?.('visibilitychange', () => {
+    if (window.document.hidden) releaseHolds()
+  })
 }

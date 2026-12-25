@@ -122,7 +122,12 @@ body.ph-lock {
 .ph-tile {
   position: relative;
   display: block;
+  box-sizing: border-box;
   flex-shrink: 1;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
   min-width: 0;
   overflow: hidden;
   background: var(--surface-2);
@@ -131,6 +136,10 @@ body.ph-lock {
 }
 .ph-tile:active {
   filter: brightness(0.86);
+}
+.ph-tile:focus-visible {
+  outline: 2px solid var(--snow);
+  outline-offset: -2px;
 }
 .ph-tile--hero {
   flex: 0 0 100%;
@@ -312,7 +321,7 @@ body.ph-lock {
   height: 3px;
   background: var(--g-gold);
   transform-origin: left center;
-  animation: ph-drain 5s linear both;
+  animation: ph-drain 4s linear both; /* the real length is set inline from HOLD_MS */
 }
 @keyframes ph-drain {
   from {
