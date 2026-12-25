@@ -408,6 +408,17 @@ export default function Tv() {
     <div className={`tv${kingsMode ? ' tv--kings' : ''}`}>
       <div className="tv__glow" aria-hidden="true" />
 
+      {party.party?.settings?.tv_break && (
+        <div className="tv-break">
+          <div className="tv-break__icons" aria-hidden="true">
+            🚽 🚬
+          </div>
+          <div className="tv-break__title">Moladayız</div>
+          <div className="tv-break__sub">{party.party.settings.tv_break}</div>
+          <div className="tv-break__note">Kings birazdan kaldığı yerden devam ediyor</div>
+        </div>
+      )}
+
       <section className="tv__join">
         <div className="tv__kicker">Telefonunla okut</div>
         <div className="tv__qr">{qr ? <img src={qr} alt="Partiye giriş QR kodu" /> : <span className="kn-spinner" />}</div>

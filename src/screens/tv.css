@@ -1076,3 +1076,41 @@
 .tv--kings .tv-kings__text {
   gap: calc(var(--u) * 0.6);
 }
+
+/* ---------- break screen: covers the whole TV ---------- */
+.tv-break {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 1.6);
+  text-align: center;
+  padding: calc(var(--u) * 4);
+  background: var(--g-aurora);
+  animation: tv-stage 0.7s var(--ease) both;
+}
+.tv-break__icons {
+  font-size: calc(var(--u) * 9);
+  line-height: 1;
+  animation: tv-pulse 2.4s ease-in-out infinite;
+}
+.tv-break__title {
+  font-size: calc(var(--u) * 17);
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+.tv-break__sub {
+  font-size: calc(var(--u) * 5.4);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.tv-break__note {
+  font-size: calc(var(--u) * 2.4);
+  font-weight: 650;
+  opacity: 0.88;
+}
