@@ -141,10 +141,28 @@ export default function Tv() {
   const top = useMemo(() => leaderboard(k.history, events)[0], [k.history, events])
   const stageScore = stage ? perfScore(stage.id, events) : null
 
+  // Slideshow: walk through the latest photos, and jump to a new one the moment it lands.
+  const SHOW_MAX = 30
+  const [slide, setSlide] = useState(0)
+  const newestId = photos[0]?.id
+  useEffect(() => {
+    setSlide(0)
+  }, [newestId])
+  useEffect(() => {
+    const n = Math.min(photos.length, SHOW_MAX)
+    if (n < 2) return undefined
+    const t = window.setInterval(() => setSlide((i) => (i + 1) % n), 6000)
+    return () => window.clearInterval(t)
+  }, [photos.length])
+  const shown = photos[Math.min(slide, Math.max(0, Math.min(photos.length, SHOW_MAX) - 1))]
+  const upcoming = photos[(slide + 1) % Math.max(1, Math.min(photos.length, SHOW_MAX))]
+  const shownKey = shown ? `photo:${shown.id}` : null
+  const shownLikes = shownKey ? Object.values(feed.reactions.get(shownKey) || {}).reduce((n, l) => n + l.length, 0) : 0
+  const shownComments = shownKey ? (feed.comments.get(shownKey) || []).length : 0
+
   const game = docs.game?.data
   const kingsAt = party.party?.settings?.kings_at
   const wait = kingsAt ? new Date(kingsAt).getTime() - now : 0
-  const latest = photos[0]
   const group = feed.group
 
   let kings
@@ -191,92 +209,110 @@ export default function Tv() {
         </header>
 
         <div className="tv__stats">
-          <Stat value={players.length} label="kişi burada" />
+          <Stat value={players.length} label="kişi" />
           <Stat value={photos.length} label="fotoğraf" />
           <Stat value={quotes.length} label="dedikodu" />
           <Stat value={cards} label="kart" />
         </div>
 
-        <div className="tv__row">
-          <div className={`tv-card ${kings.stage ? 'tv-card--stage' : 'tv-card--kings'}`}>
-            <div className="tv-card__label">{kings.label}</div>
-            <div className="tv-card__big">{kings.big}</div>
-            <div className="tv-card__sub">{kings.sub}</div>
-            {kings.stage && stage.phase === 'singing' && (
-              <a className="tv-video" href={karaokeLink(stage.song)} target="_blank" rel="noopener noreferrer">
-                ▶ Sözlü videoyu aç
-              </a>
-            )}
-            {kings.stage && stage.phase === 'singing' && (
-              <div className="tv-meters">
-                <div className="tv-meter">
-                  <span style={{ width: `${Math.round(mic * 100)}%` }} />
-                </div>
-                <div className="tv-meter tv-meter--clap">
-                  <span style={{ width: `${Math.round((claps / 30) * 100)}%` }} />
-                </div>
-              </div>
-            )}
-            {!kings.stage && k.queue[0] && (
-              <a className="tv-video" href={karaokeLink(k.queue[0].song)} target="_blank" rel="noopener noreferrer">
-                ▶ Sıradaki karaoke: {playersById[k.queue[0].playerId]?.name || 'Biri'} · {k.queue[0].song}
-              </a>
-            )}
-            {!kings.stage && top && (
-              <div className="tv-card__sub">
-                🎤 Karaoke lideri: {playersById[top.playerId]?.name || 'Biri'} · {top.total} puan
-              </div>
-            )}
-          </div>
-
-          <div className="tv-card tv-card--photo">
-            {latest ? (
+        <div className="tv__body">
+          <div className="tv-show">
+            {shown ? (
               <>
-                <img key={latest.id} className="tv-card__blur" src={photoUrl(latest.path)} alt="" />
-                <div className="tv-card__veil" />
-                <div className="tv-card__label">Son fotoğraf</div>
-                <div className="tv-card__big tv-card__big--sm">
-                  {playersById[latest.player_id]?.name || 'Biri'} · {ago(latest.created_at, now)}
+                <img className="tv-show__bg" src={photoUrl(shown.path)} alt="" />
+                <img key={shown.id} className="tv-show__img" src={photoUrl(shown.path)} alt="" />
+                {upcoming && upcoming.id !== shown.id && (
+                  <img className="tv-show__preload" src={photoUrl(upcoming.path)} alt="" />
+                )}
+                <div className="tv-show__top">
+                  <span className="tv-show__count">
+                    {Math.min(slide, photos.length - 1) + 1} / {photos.length}
+                  </span>
                 </div>
-                <div className="tv-card__sub">🔒 Galeride {photos.length} fotoğraf var. Görmek için QR’ı okut</div>
+                <div className="tv-show__cap">
+                  <div className="tv-show__who">
+                    <Avatar player={playersById[shown.player_id]} size={40} />
+                    <span>
+                      {playersById[shown.player_id]?.name || 'Biri'} · {ago(shown.created_at, now)}
+                    </span>
+                    <span className="tv-show__social">
+                      ❤️ {shownLikes} · 💬 {shownComments}
+                    </span>
+                  </div>
+                  {shown.caption && <div className="tv-show__text">{shown.caption}</div>}
+                  <div className="tv-show__cta">Sen de çek, burada çıksın. Beğenmek ve yorum yazmak için QR’ı okut</div>
+                </div>
               </>
             ) : (
-              <>
-                <div className="tv-card__label">Parti galerisi</div>
-                <div className="tv-card__big tv-card__big--sm">Henüz fotoğraf yok</div>
-                <div className="tv-card__sub">İlk kareyi sen ekle</div>
-              </>
+              <div className="tv-show__empty">
+                <div className="tv-show__emptyicon">📸</div>
+                <div>Henüz fotoğraf yok</div>
+                <div className="tv-show__cta">İlk kareyi sen çek, burada çıksın</div>
+              </div>
             )}
           </div>
-        </div>
 
-        {group && (
-          <div className="tv-group">
-            <span className="tv-group__label">Ortak görev</span>
-            <span className="tv-group__text">{group.text}</span>
-            <span className="tv-group__n">
-              {group.done.length} / {Math.max(players.length, group.done.length)}
-            </span>
-          </div>
-        )}
+          <div className="tv__side">
+            <div className={`tv-card ${kings.stage ? 'tv-card--stage' : 'tv-card--kings'}`}>
+              <div className="tv-card__label">{kings.label}</div>
+              <div className="tv-card__big">{kings.big}</div>
+              <div className="tv-card__sub">{kings.sub}</div>
+              {kings.stage && stage.phase === 'singing' && (
+                <a className="tv-video" href={karaokeLink(stage.song)} target="_blank" rel="noopener noreferrer">
+                  ▶ Sözlü videoyu aç
+                </a>
+              )}
+              {kings.stage && stage.phase === 'singing' && (
+                <div className="tv-meters">
+                  <div className="tv-meter">
+                    <span style={{ width: `${Math.round(mic * 100)}%` }} />
+                  </div>
+                  <div className="tv-meter tv-meter--clap">
+                    <span style={{ width: `${Math.round((claps / 30) * 100)}%` }} />
+                  </div>
+                </div>
+              )}
+              {!kings.stage && k.queue[0] && (
+                <a className="tv-video" href={karaokeLink(k.queue[0].song)} target="_blank" rel="noopener noreferrer">
+                  ▶ Sıradaki karaoke: {playersById[k.queue[0].playerId]?.name || 'Biri'} · {k.queue[0].song}
+                </a>
+              )}
+              {!kings.stage && top && (
+                <div className="tv-card__sub">
+                  🎤 Karaoke lideri: {playersById[top.playerId]?.name || 'Biri'} · {top.total} puan
+                </div>
+              )}
+            </div>
 
-        <div className="tv__feed">
-          <div className="tv__feedhead">Şu an neler oluyor</div>
-          {rows.length === 0 ? (
-            <div className="tv-line tv-line--empty">Henüz sessiz. İlk hareketi sen yap.</div>
-          ) : (
-            rows.map((r) => (
-              <div className="tv-line" key={r.key}>
-                <span className="tv-line__icon">{r.icon}</span>
-                {r.who && <Avatar player={r.who} size={40} />}
-                <span className="tv-line__text">
-                  {r.text}
-                  {r.hint && <span className="tv-line__hint"> · {r.hint}</span>}
+            {group && (
+              <div className="tv-group">
+                <span className="tv-group__label">Ortak görev</span>
+                <span className="tv-group__text">{group.text}</span>
+                <span className="tv-group__n">
+                  {group.done.length} / {Math.max(players.length, group.done.length)}
                 </span>
-                <span className="tv-line__time">{ago(r.at, now)}</span>
               </div>
-            ))
-          )}
+            )}
+
+            <div className="tv__feed">
+              <div className="tv__feedhead">Şu an neler oluyor</div>
+              {rows.length === 0 ? (
+                <div className="tv-line tv-line--empty">Henüz sessiz. İlk hareketi sen yap.</div>
+              ) : (
+                rows.map((r) => (
+                  <div className="tv-line" key={r.key}>
+                    <span className="tv-line__icon">{r.icon}</span>
+                    {r.who && <Avatar player={r.who} size={40} />}
+                    <span className="tv-line__text">
+                      {r.text}
+                      {r.hint && <span className="tv-line__hint"> · {r.hint}</span>}
+                    </span>
+                    <span className="tv-line__time">{ago(r.at, now)}</span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         </div>
       </section>
     </div>
