@@ -386,7 +386,7 @@ export default function Tv() {
   const breakOn = !!party.party?.settings?.tv_break && (!breakUntil || breakLeft > 0)
 
   const game = docs.game?.data
-  const kingsMode = game?.status === 'playing' && !stage && tvMode !== 'arena'
+  const kingsMode = game?.status === 'playing' && !stage && tvMode === 'auto'
   const [voice, setVoice] = useState(() => {
     try {
       // Off unless someone turns it on at the TV (the room did not like the voice).

@@ -162,6 +162,17 @@ export default function Home() {
           <Tile key={t.route} tile={t} party={party} />
         ))}
         {isHost && (
+          <button className="sc-tile sc-tile--host kn-card kn-card--flat" onClick={() => navigate('remote')}>
+            <span className="sc-tile__icon" aria-hidden="true">
+              📺
+            </span>
+            <span className="sc-tile__text">
+              <span className="sc-tile__title">TV kumandası</span>
+              <span className="sc-tile__sub">Ekran modu, mola, geri sayım, Arena</span>
+            </span>
+          </button>
+        )}
+        {isHost && (
           <button className="sc-tile sc-tile--host kn-card kn-card--flat" onClick={() => navigate('host')}>
             <span className="sc-tile__icon" aria-hidden="true">
               🎛️

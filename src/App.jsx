@@ -8,6 +8,7 @@ import Join from './screens/Join.jsx'
 import Home from './screens/Home.jsx'
 import People from './screens/People.jsx'
 import Tv from './screens/Tv.jsx'
+import Remote from './screens/Remote.jsx'
 import './screens/screens.css'
 
 /** One broken feature must not take the whole party app down. */
@@ -149,7 +150,7 @@ export default function App() {
       )
   } else {
     const feature = features[route]
-    const Page = route === 'people' ? People : feature?.default || Home
+    const Page = route === 'people' ? People : route === 'remote' ? Remote : feature?.default || Home
     body = (
       <>
         <Boundary resetKey={route}>

@@ -522,18 +522,29 @@ export const api = {
   host: {
     /** patch: { name?, wrapped_open?, settings? } (settings is merged) */
     async update(patch) {
-      const row = await rpc('party_host_update', { p_code: state.code, p_key: state.hostKey, p_patch: patch })
+      const row = state.isHost
+        ? await rpc('party_host_update', { p_code: state.code, p_key: state.hostKey, p_patch: patch })
+        : await rpc('party_admin_update', { p_code: state.code, p_player_id: state.myId, p_patch: patch })
       set({ party: { ...state.party, ...row } })
       nudge()
       return row
     },
     async setRemoved(playerId, removed) {
-      await rpc('party_host_player', {
-        p_code: state.code,
-        p_key: state.hostKey,
-        p_player_id: playerId,
-        p_removed: removed,
-      })
+      if (state.isHost) {
+        await rpc('party_host_player', {
+          p_code: state.code,
+          p_key: state.hostKey,
+          p_player_id: playerId,
+          p_removed: removed,
+        })
+      } else {
+        await rpc('party_admin_player', {
+          p_code: state.code,
+          p_admin_id: state.myId,
+          p_player_id: playerId,
+          p_removed: removed,
+        })
+      }
       set({ players: state.players.map((p) => (p.id === playerId ? { ...p, removed } : p)) })
       nudge()
     },
