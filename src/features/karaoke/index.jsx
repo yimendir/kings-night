@@ -8,6 +8,7 @@ import {
   closeVote,
   endSong,
   joinQueue,
+  karaokeLink,
   karaokeOf,
   leaderboard,
   leaveQueue,
@@ -237,6 +238,12 @@ function Stage({ party, k }) {
       </div>
 
       {!voting && (
+        <a className="kr-video" href={karaokeLink(cur.song)} target="_blank" rel="noopener noreferrer">
+          ▶ Sözlü videoyu aç (YouTube)
+        </a>
+      )}
+
+      {!voting && (
         <>
           <div className="kr-meter" aria-hidden="true">
             <span style={{ width: `${Math.round(level * 100)}%` }} />
@@ -403,6 +410,15 @@ export default function KaraokeScreen() {
                 <span className="kr-row__name">{playersById[q.playerId]?.name || 'Biri'}</span>
                 <span className="kr-row__song">{q.song}</span>
               </span>
+              <a
+                className="kr-row__yt"
+                href={karaokeLink(q.song)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Karaoke videosunu YouTube'da aç"
+              >
+                ▶
+              </a>
               {(q.playerId === me.id || isHost) && (
                 <button type="button" className="kr-row__x" aria-label="Sıradan çıkar" onClick={() => leaveQueue(q.id).catch(() => {})}>
                   ×

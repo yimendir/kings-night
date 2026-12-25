@@ -147,3 +147,8 @@ export function vote(perfId, stars, claps) {
 export function sendMic(perfId, score, words = 0) {
   return api.addEvent({ kind: 'k_mic', ref: perfId, data: { score, words }, onceKey: `km:${perfId}` })
 }
+
+/** YouTube search for the karaoke version of a song: instrumental plus on-screen lyrics. */
+export function karaokeLink(song) {
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${song} karaoke`)}`
+}

@@ -8,7 +8,7 @@ import { partyUrl } from '../lib/router.js'
 import { photoUrl } from '../lib/supabase.js'
 import { Avatar } from '../ui/index.jsx'
 import { buildFeed } from '../features/feed/index.jsx'
-import { karaokeOf, leaderboard, perfScore } from '../features/karaoke/logic.js'
+import { karaokeLink, karaokeOf, leaderboard, perfScore } from '../features/karaoke/logic.js'
 import './tv.css'
 
 const SANTA = { name: 'Noel Baba', emoji: '🎅', team: 'chicks' }
@@ -203,6 +203,11 @@ export default function Tv() {
             <div className="tv-card__big">{kings.big}</div>
             <div className="tv-card__sub">{kings.sub}</div>
             {kings.stage && stage.phase === 'singing' && (
+              <a className="tv-video" href={karaokeLink(stage.song)} target="_blank" rel="noopener noreferrer">
+                ▶ Sözlü videoyu aç
+              </a>
+            )}
+            {kings.stage && stage.phase === 'singing' && (
               <div className="tv-meters">
                 <div className="tv-meter">
                   <span style={{ width: `${Math.round(mic * 100)}%` }} />
@@ -211,6 +216,11 @@ export default function Tv() {
                   <span style={{ width: `${Math.round((claps / 30) * 100)}%` }} />
                 </div>
               </div>
+            )}
+            {!kings.stage && k.queue[0] && (
+              <a className="tv-video" href={karaokeLink(k.queue[0].song)} target="_blank" rel="noopener noreferrer">
+                ▶ Sıradaki karaoke: {playersById[k.queue[0].playerId]?.name || 'Biri'} · {k.queue[0].song}
+              </a>
             )}
             {!kings.stage && top && (
               <div className="tv-card__sub">
