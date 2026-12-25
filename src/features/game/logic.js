@@ -86,6 +86,10 @@ export async function benchPlayer(playerId) {
 
 export async function startGame() {
   const me = requireMe()
+  const party = getParty()
+  if (!party.isHost && !(party.party?.settings?.starters || []).includes(me.id)) {
+    throw new Error('Oyunu ev sahipleri başlatacak')
+  }
   if (seatedIds().length < 2) throw new Error('Başlamak için masada en az 2 kişi lazım')
   const res = await api.putDoc(KEY, (doc) =>
     R.start(doc, { players: allPlayers(), starterId: me.id, now: serverNow() }),

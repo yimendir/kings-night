@@ -63,10 +63,14 @@ export function Lobby({ party, onScore, onLegend }) {
   const [busy, run] = useBusy()
   const order = useMemo(() => seatOrder(gamePlayers), [gamePlayers])
   const seated = !!me.in_game
-  const canStart = seated && order.length >= 2
-  const hint = !seated
-    ? 'Başlatmak için önce masaya otur.'
-    : order.length < 2
+  // Only the hosts start the game: host mode, or a player the hosts listed as a starter.
+  const starter = party.isHost || (party.party?.settings?.starters || []).includes(me.id)
+  const canStart = starter && seated && order.length >= 2
+  const hint = !starter
+    ? 'Oyunu ev sahipleri başlatacak. Sen masada kal.'
+    : !seated
+      ? 'Başlatmak için önce masaya otur.'
+      : order.length < 2
       ? 'Başlamak için masada en az 2 kişi lazım.'
       : 'Herkes hazırsa başlat. Sonradan gelen de oturur.'
 
@@ -78,9 +82,11 @@ export function Lobby({ party, onScore, onLegend }) {
       footer={
         <div className="gm-foot">
           <p className="gm-foot__hint">{hint}</p>
-          <Button block size="lg" variant="gold" disabled={!canStart} loading={busy} onClick={() => run(startGame)}>
-            Oyunu başlat
-          </Button>
+          {starter && (
+            <Button block size="lg" variant="gold" disabled={!canStart} loading={busy} onClick={() => run(startGame)}>
+              Oyunu başlat
+            </Button>
+          )}
         </div>
       }
     >
