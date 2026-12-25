@@ -87,8 +87,9 @@ function activity(party, feed) {
 
 // ---------------------------------------------------------------- voice
 
-const VOICE_MODES = ['off', 'turn', 'all']
-const VOICE_LABEL = { off: '🔇 Ses kapalı', turn: '🔊 Ses: sıra', all: '🔊 Ses: sıra + kart' }
+// Voice is on by default and reads both the turn and the drawn card with its rule.
+const VOICE_MODES = ['all', 'off']
+const VOICE_LABEL = { off: '🔇 Ses kapalı', all: '🔊 Ses açık' }
 
 function say(text) {
   try {
@@ -106,8 +107,12 @@ function say(text) {
 }
 
 /** Says whose turn it is (and, in "all" mode, the drawn card) out loud on the TV's computer. */
-function useAnnouncer(mode, game, playersById) {
+function useAnnouncer(mode, game, playersById, armed) {
   const spoken = useRef({ turn: null, card: null })
+  // The first touch unlocks speech in the browser: say the current state again from there.
+  useEffect(() => {
+    spoken.current = { turn: null, card: null }
+  }, [armed, mode])
   const turnKey = game?.status === 'playing' ? `${game.turnPlayerId}:${game.turnAt}` : null
   const cardId = game?.status === 'playing' ? game.card?.id || null : null
   useEffect(() => {
@@ -115,17 +120,15 @@ function useAnnouncer(mode, game, playersById) {
     const name = (id) => playersById[id]?.name || 'Sıradaki'
     if (cardId && cardId !== spoken.current.card) {
       spoken.current.card = cardId
-      if (mode === 'all') {
-        const def = CARDS[game.card.rank]
-        say(`${name(game.card.by)} çekti. ${def?.title || ''}. ${def?.desc || ''}`)
-      }
+      const def = CARDS[game.card.rank]
+      say(`${name(game.card.by)} çekti. ${def?.title || ''}. ${def?.desc || ''}`)
       return
     }
     if (!cardId && turnKey && turnKey !== spoken.current.turn) {
       spoken.current.turn = turnKey
       say(`${name(game.turnPlayerId)}, sıra sende.`)
     }
-  }, [mode, turnKey, cardId, game, playersById])
+  }, [mode, armed, turnKey, cardId, game, playersById])
 }
 
 function KingsBoard({ party, game, rows, now }) {
@@ -333,10 +336,9 @@ export default function Tv() {
   const kingsMode = game?.status === 'playing' && !stage
   const [voice, setVoice] = useState(() => {
     try {
-      const saved = window.localStorage.getItem('kn:tv-voice')
-      return VOICE_MODES.includes(saved) ? saved : 'off'
+      return window.localStorage.getItem('kn:tv-voice') === 'off' ? 'off' : 'all'
     } catch {
-      return 'off'
+      return 'all'
     }
   })
   // Browsers only speak after someone has touched the page once.
@@ -350,7 +352,7 @@ export default function Tv() {
       window.removeEventListener('keydown', arm)
     }
   }, [])
-  useAnnouncer(armed ? voice : 'off', game, playersById)
+  useAnnouncer(voice, game, playersById, armed)
   function cycleVoice() {
     const next = VOICE_MODES[(VOICE_MODES.indexOf(voice) + 1) % VOICE_MODES.length]
     setVoice(next)
@@ -359,8 +361,7 @@ export default function Tv() {
     } catch {
       /* private mode */
     }
-    if (next !== 'off') say(next === 'turn' ? 'Ses açık. Sırayı söyleyeceğim.' : 'Ses açık. Sırayı ve kartı söyleyeceğim.')
-    else window.speechSynthesis?.cancel()
+    if (next === 'off') window.speechSynthesis?.cancel()
   }
   const kingsAt = party.party?.settings?.kings_at
   const wait = kingsAt ? new Date(kingsAt).getTime() - now : 0
