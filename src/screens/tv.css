@@ -390,3 +390,10 @@
 .tv__main {
   overflow: hidden;
 }
+
+.tv-stat__l {
+  font-size: calc(var(--u) * 1.2);
+}
+.tv-stat__n {
+  font-size: calc(var(--u) * 3.1);
+}

@@ -168,10 +168,10 @@ export default function Tv() {
         </header>
 
         <div className="tv__stats">
-          <Stat value={players.length} label="kişi içeride" />
+          <Stat value={players.length} label="kişi burada" />
           <Stat value={photos.length} label="fotoğraf" />
           <Stat value={quotes.length} label="dedikodu" />
-          <Stat value={cards} label="kart çekildi" />
+          <Stat value={cards} label="kart" />
         </div>
 
         <div className="tv__row">
