@@ -1148,3 +1148,129 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
 }
+
+/* ---------- arena lobby: what the TV shows between fights when pinned to the arena ---------- */
+.tv-lobby {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 2.4);
+  padding: calc(var(--u) * 3.4) calc(var(--u) * 4);
+  background: linear-gradient(135deg, #1d070c 0%, #4a0f1b 45%, #7a2a1c 110%);
+}
+.tv-lobby__title {
+  font-size: calc(var(--u) * 11);
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+.tv-lobby__sub {
+  margin-top: calc(var(--u) * 1);
+  font-size: calc(var(--u) * 2.5);
+  font-weight: 650;
+  color: rgba(255, 255, 255, 0.88);
+  max-width: calc(var(--u) * 70);
+}
+.tv-lobby__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: calc(var(--u) * 3);
+}
+.tv-lobby__col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1.2);
+}
+.tv-lobby__col--rank {
+  flex: none;
+  width: calc(var(--u) * 26);
+}
+.tv-lobby__label {
+  font-size: calc(var(--u) * 1.6);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.tv-lobby__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 1.8);
+  align-content: flex-start;
+}
+.tv-lobby__p {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 0.6);
+  width: calc(var(--u) * 9);
+  font-size: calc(var(--u) * 1.7);
+  font-weight: 750;
+  text-align: center;
+  animation: tv-stage 0.5s var(--ease) both;
+}
+.tv-lobby__p .kn-avatar {
+  --size: calc(var(--u) * 7) !important;
+  font-size: calc(var(--u) * 3.7) !important;
+  border: calc(var(--u) * 0.3) solid rgba(255, 255, 255, 0.85);
+}
+.tv-lobby__p span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tv-lobby__empty {
+  font-size: calc(var(--u) * 2.4);
+  font-weight: 650;
+  color: rgba(255, 255, 255, 0.7);
+}
+.tv-lobby__rank {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.2);
+  padding: calc(var(--u) * 0.8) calc(var(--u) * 1.4);
+  border-radius: calc(var(--u) * 1.6);
+  background: rgba(0, 0, 0, 0.3);
+  font-size: calc(var(--u) * 2);
+  font-weight: 750;
+}
+.tv-lobby__rank--win {
+  background: var(--g-gold);
+  color: #2a1c02;
+}
+.tv-lobby__rank .kn-avatar {
+  --size: calc(var(--u) * 3.6) !important;
+  font-size: calc(var(--u) * 1.9) !important;
+}
+.tv-lobby__pos {
+  width: calc(var(--u) * 2.6);
+  text-align: center;
+  font-weight: 800;
+}
+.tv-lobby__qr {
+  position: absolute;
+  right: calc(var(--u) * 3);
+  top: calc(var(--u) * 3);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1);
+  font-size: calc(var(--u) * 1.4);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: right;
+  color: var(--gold);
+}
+.tv-lobby__qr img {
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 9);
+  border-radius: calc(var(--u) * 1);
+  background: #fff;
+  padding: calc(var(--u) * 0.4);
+  image-rendering: pixelated;
+}

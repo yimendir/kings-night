@@ -372,6 +372,13 @@ export default function Tv() {
   // The arena takes the whole screen while a fight is on, and for a while after for the winner.
   const arena = arenaOf(party)
   const arenaOn = arena.status === 'playing' || (arena.status === 'done' && serverNow() - arena.endedAt < 25000)
+  // The hosts can pin the TV to one thing ("arena"), so it does not wander between fights.
+  const tvMode = party.party?.settings?.tv_mode || 'auto'
+  const arenaLobby = !arenaOn && tvMode === 'arena'
+  const lastRank =
+    arena.status === 'done' && arena.winner
+      ? [arena.winner, ...[...arena.order].reverse().filter((id) => id !== arena.winner)]
+      : []
 
   // Break screen. With an end time it shows a live countdown and clears itself when it hits zero.
   const breakUntil = party.party?.settings?.tv_break_until
@@ -379,7 +386,7 @@ export default function Tv() {
   const breakOn = !!party.party?.settings?.tv_break && (!breakUntil || breakLeft > 0)
 
   const game = docs.game?.data
-  const kingsMode = game?.status === 'playing' && !stage
+  const kingsMode = game?.status === 'playing' && !stage && tvMode !== 'arena'
   const [voice, setVoice] = useState(() => {
     try {
       // Off unless someone turns it on at the TV (the room did not like the voice).
@@ -452,6 +459,53 @@ export default function Tv() {
       <div className="tv__glow" aria-hidden="true" />
 
       {arenaOn && <ArenaStage party={party} arena={arena} />}
+
+      {arenaLobby && (
+        <div className="tv-lobby">
+          <div className="tv-lobby__head">
+            <div className="tv-lobby__title">⚔️ Arena</div>
+            <div className="tv-lobby__sub">
+              Telefonundan Arena’ya gir. Ev sahibi başlatınca dövüş başlar. İt, çemberden düşür, son kalan sen ol.
+            </div>
+          </div>
+          <div className="tv-lobby__body">
+            <div className="tv-lobby__col">
+              <div className="tv-lobby__label">Hazır olanlar · {arena.lobby.length}</div>
+              <div className="tv-lobby__grid">
+                {arena.lobby.map((id) => (
+                  <div className="tv-lobby__p" key={id}>
+                    <Avatar player={playersById[id]} size={80} />
+                    <span>{playersById[id]?.name || 'Biri'}</span>
+                  </div>
+                ))}
+                {arena.lobby.length === 0 && <div className="tv-lobby__empty">Henüz kimse girmedi. İlk sen gir.</div>}
+              </div>
+            </div>
+            {lastRank.length > 0 && (
+              <div className="tv-lobby__col tv-lobby__col--rank">
+                <div className="tv-lobby__label">Son dövüş</div>
+                {lastRank.slice(0, 6).map((id, i) => (
+                  <div className={`tv-lobby__rank${i === 0 ? ' tv-lobby__rank--win' : ''}`} key={id}>
+                    <span className="tv-lobby__pos">{i === 0 ? '🏆' : i + 1}</span>
+                    <Avatar player={playersById[id]} size={44} />
+                    <span>{playersById[id]?.name || 'Biri'}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          {qr && (
+            <div className="tv-lobby__qr">
+              <span>
+                Katılmak için
+                <br />
+                okut
+              </span>
+              <img src={qr} alt="Partiye giriş QR kodu" />
+            </div>
+          )}
+        </div>
+      )}
 
       {breakOn && !arenaOn && (
         <div className="tv-break">
