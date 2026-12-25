@@ -307,8 +307,9 @@ export default function Tv() {
   const rows = useMemo(() => activity(party, feed), [party, feed])
   const cards = useMemo(() => events.filter((e) => e.kind === 'draw').length, [events])
 
-  const k = karaokeOf(party)
-  const stage = k.current
+  // Karaoke is switched off for tonight: the TV never shows a stage.
+  const k = { queue: [], history: [], current: null }
+  const stage = null
   const [mic, setMic] = useState(0)
   const [claps, setClaps] = useState(0)
   useSignal('kmic', (p) => setMic(Number(p?.level) || 0))
