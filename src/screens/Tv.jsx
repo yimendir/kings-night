@@ -87,8 +87,8 @@ function activity(party, feed) {
 
 // ---------------------------------------------------------------- voice
 
-// Voice is on by default and reads both the turn and the drawn card with its rule.
-const VOICE_MODES = ['all', 'off']
+// Voice is off by default; when turned on it reads the turn and the drawn card with its rule.
+const VOICE_MODES = ['off', 'all']
 const VOICE_LABEL = { off: '🔇 Ses kapalı', all: '🔊 Ses açık' }
 
 function say(text) {
@@ -336,9 +336,10 @@ export default function Tv() {
   const kingsMode = game?.status === 'playing' && !stage
   const [voice, setVoice] = useState(() => {
     try {
-      return window.localStorage.getItem('kn:tv-voice') === 'off' ? 'off' : 'all'
+      // Off unless someone turns it on at the TV (the room did not like the voice).
+      return window.localStorage.getItem('kn:tv-voice2') === 'all' ? 'all' : 'off'
     } catch {
-      return 'all'
+      return 'off'
     }
   })
   // Browsers only speak after someone has touched the page once.
@@ -357,7 +358,7 @@ export default function Tv() {
     const next = VOICE_MODES[(VOICE_MODES.indexOf(voice) + 1) % VOICE_MODES.length]
     setVoice(next)
     try {
-      window.localStorage.setItem('kn:tv-voice', next)
+      window.localStorage.setItem('kn:tv-voice2', next)
     } catch {
       /* private mode */
     }
