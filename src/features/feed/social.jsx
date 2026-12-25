@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { api, useParty } from '../../lib/store.js'
 import { Avatar, Sheet, haptic, toast } from '../../ui/index.jsx'
 import { EMOJIS, Reactions, ago, buildFeed } from './index.jsx'
+import { savePhoto } from './save.js'
 import './feed.css'
 
 const TEXT_MAX = 200
@@ -91,6 +92,18 @@ export function PhotoSocial({ photoId }) {
         <button type="button" className="fd-social__btn" onClick={() => setOpen(true)}>
           <span>💬</span>
           <span className="fd-social__n">{comments.length}</span>
+        </button>
+        <button
+          type="button"
+          className="fd-social__btn"
+          aria-label="Fotoğrafı indir"
+          onClick={() => {
+            const photo = photos.find((p) => p.id === photoId)
+            if (photo) savePhoto(photo)
+          }}
+        >
+          <span>⬇</span>
+          <span className="fd-social__n">İndir</span>
         </button>
         <button type="button" className="fd-social__summary" onClick={() => setOpen(true)}>
           {everyone.length ? `${names(everyone, playersById)} tepki verdi` : 'İlk beğenen sen ol'}

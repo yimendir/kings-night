@@ -8,6 +8,7 @@ import { photoUrl } from '../../lib/supabase.js'
 import { navigate, useRoute } from '../../lib/router.js'
 import { Avatar, Button, Chip, Empty, PlayerPicker, Screen, Sheet, celebrate, haptic, toast } from '../../ui/index.jsx'
 import { DARES, DARE_COOLDOWN_MS, DARE_OPEN_MAX, DARE_TTL_MS, GROUP_PRESETS, santaLines } from './play.js'
+import { savePhoto } from './save.js'
 import './feed.css'
 
 export const EMOJIS = ['❤️', '😂', '🔥', '🥂', '🎅']
@@ -365,6 +366,9 @@ function Item({ item, feed, party }) {
             />
           </button>
           {item.photo.caption && <p className="fd-caption">{item.photo.caption}</p>}
+          <button type="button" className="fd-save" onClick={() => savePhoto(item.photo)}>
+            ⬇ Telefonuma indir
+          </button>
         </>
       )}
       {(item.type === 'post' || item.type === 'santa') && <p className="fd-post">{item.text}</p>}

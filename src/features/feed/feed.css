@@ -532,3 +532,13 @@
   background: var(--g-gold);
   color: #2a1c02;
 }
+
+.fd-save {
+  align-self: flex-start;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  font-size: 13.5px;
+  font-weight: 700;
+}
