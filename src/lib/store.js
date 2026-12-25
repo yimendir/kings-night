@@ -301,7 +301,8 @@ function derive(s) {
     missions: s.missions,
     photos: s.photos, // newest first
     quotes: s.quotes, // newest first
-    isHost: s.isHost,
+    // Host mode (opened the host link) or listed by the hosts as an admin.
+    isHost: s.isHost || (!!me && (s.party?.settings?.admins || []).includes(me.id)),
     online: s.online, // player ids with the page open right now
   }
   return derived

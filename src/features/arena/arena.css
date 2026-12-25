@@ -1,0 +1,293 @@
+/* Arena. Prefix: ar- */
+
+/* ---------- TV stage ---------- */
+.ar-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background: #070d0a;
+  overflow: hidden;
+}
+.ar-stage__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ar-stage__top {
+  position: absolute;
+  top: calc(var(--u) * 1.6);
+  left: calc(var(--u) * 2);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.4);
+}
+.ar-stage__brand {
+  font-size: calc(var(--u) * 2.6);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.ar-stage__count {
+  padding: calc(var(--u) * 0.5) calc(var(--u) * 1.4);
+  border-radius: calc(var(--u) * 2);
+  background: var(--g-gold);
+  color: #2a1c02;
+  font-size: calc(var(--u) * 2);
+  font-weight: 800;
+}
+.ar-stage__side {
+  position: absolute;
+  top: calc(var(--u) * 1.6);
+  right: calc(var(--u) * 1.6);
+  width: calc(var(--u) * 20);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.4);
+}
+.ar-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.8);
+  padding: calc(var(--u) * 0.4) calc(var(--u) * 0.9);
+  border-radius: calc(var(--u) * 1.2);
+  background: rgba(19, 29, 24, 0.82);
+  font-size: calc(var(--u) * 1.5);
+  font-weight: 700;
+}
+.ar-row .kn-avatar {
+  --size: calc(var(--u) * 2.4) !important;
+}
+.ar-row--out {
+  opacity: 0.4;
+}
+.ar-row__name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ar-row__hp {
+  flex: none;
+  font-size: calc(var(--u) * 1.3);
+}
+.ar-stage__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 1.4);
+  text-align: center;
+  pointer-events: none;
+  animation: ar-pop 0.5s var(--ease) both;
+}
+.ar-stage__center--win {
+  background: radial-gradient(60% 60% at 50% 50%, rgba(7, 13, 10, 0.92), rgba(7, 13, 10, 0.6));
+}
+.ar-stage__big {
+  font-size: calc(var(--u) * 16);
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  text-shadow: 0 calc(var(--u) * 0.6) calc(var(--u) * 3) rgba(0, 0, 0, 0.7);
+}
+.ar-stage__hint {
+  font-size: calc(var(--u) * 2.4);
+  font-weight: 700;
+  color: var(--gold);
+}
+.ar-stage__winner {
+  --size: calc(var(--u) * 16) !important;
+  font-size: calc(var(--u) * 8.4) !important;
+  border: calc(var(--u) * 0.6) solid var(--gold);
+}
+@keyframes ar-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+/* ---------- phone: lobby ---------- */
+.ar-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(135deg, #3b0d16 0%, #8a1b2d 55%, #d2572f 115%);
+}
+.ar-hero__label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
+}
+.ar-hero__title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.ar-hero__text {
+  font-size: 15px;
+  font-weight: 550;
+  color: rgba(255, 255, 255, 0.88);
+}
+.ar-hero__win {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ar-lobby {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 10px;
+}
+.ar-lobby__p {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.ar-pos {
+  flex: none;
+  width: 26px;
+  text-align: center;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+/* ---------- phone: controller ---------- */
+.ar-pad {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: #070d0a;
+  display: flex;
+  flex-direction: column;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.ar-pad__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(var(--safe-top) + 12px) 16px 10px;
+}
+.ar-pad__exit {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 16px;
+}
+.ar-pad__hp {
+  font-size: 17px;
+  font-weight: 800;
+}
+.ar-pad__tv {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.ar-pad__warn {
+  margin: 0 16px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: rgba(240, 68, 90, 0.16);
+  color: #ff8a98;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+}
+.ar-pad__body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px 16px calc(var(--safe-bottom) + 20px);
+}
+.ar-stick {
+  position: relative;
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+.ar-stick__base {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 2px solid var(--line-2);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.ar-stick__knob {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--snow);
+  box-shadow: var(--shadow);
+}
+.ar-stick__label,
+.ar-hit {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.ar-stick__label {
+  position: absolute;
+  bottom: 14px;
+  font-size: 12px;
+  color: var(--faint);
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.ar-hit {
+  border-radius: var(--r-xl);
+  background: var(--g-berry);
+  color: #fff;
+  font-size: 38px;
+  touch-action: none;
+  transition: transform 0.06s var(--ease), filter 0.06s;
+}
+.ar-hit:active {
+  transform: scale(0.95);
+  filter: brightness(1.25);
+}
+.ar-pad__dead {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.ar-pad__deadicon {
+  font-size: 72px;
+}
+
+/* leave room for the banners other features drop at the top of the phone */
+.ar-pad__top {
+  padding-top: calc(var(--safe-top) + 70px);
+}

@@ -10,6 +10,8 @@ import { Avatar } from '../ui/index.jsx'
 import { buildFeed } from '../features/feed/index.jsx'
 import { karaokeLink, karaokeOf, leaderboard, perfScore } from '../features/karaoke/logic.js'
 import { CARDS, SUIT_GLYPH, nextTurn } from '../features/game/rules.js'
+import ArenaStage from '../features/arena/Stage.jsx'
+import { arenaOf } from '../features/arena/logic.js'
 import './tv.css'
 
 const SANTA = { name: 'Noel Baba', emoji: '🎅', team: 'chicks' }
@@ -366,6 +368,10 @@ export default function Tv() {
     }
   }
 
+  // The arena takes the whole screen while a fight is on, and for a while after for the winner.
+  const arena = arenaOf(party)
+  const arenaOn = arena.status === 'playing' || (arena.status === 'done' && serverNow() - arena.endedAt < 25000)
+
   // Break screen. With an end time it shows a live countdown and clears itself when it hits zero.
   const breakUntil = party.party?.settings?.tv_break_until
   const breakLeft = breakUntil ? new Date(breakUntil).getTime() - now : 0
@@ -444,7 +450,9 @@ export default function Tv() {
       )}
       <div className="tv__glow" aria-hidden="true" />
 
-      {breakOn && (
+      {arenaOn && <ArenaStage party={party} arena={arena} />}
+
+      {breakOn && !arenaOn && (
         <div className="tv-break">
           {breakLeft > 0 ? (
             <>
