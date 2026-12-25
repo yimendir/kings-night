@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { serverNow, useParty, useSignal } from '../lib/store.js'
 import { partyUrl } from '../lib/router.js'
-import { photoUrl } from '../lib/supabase.js'
+import { mediaUrl, photoUrl } from '../lib/supabase.js'
 import { Avatar } from '../ui/index.jsx'
 import { buildFeed } from '../features/feed/index.jsx'
 import { karaokeLink, karaokeOf, leaderboard, perfScore } from '../features/karaoke/logic.js'
@@ -250,6 +250,40 @@ function KingsBoard({ party, game, rows, now, qr }) {
   )
 }
 
+/** Full-screen recap video. Starts with sound if the browser allows it, otherwise muted with a prompt. */
+function TvVideo({ src }) {
+  const ref = useRef(null)
+  const [muted, setMuted] = useState(false)
+  useEffect(() => {
+    const v = ref.current
+    if (!v) return undefined
+    v.muted = false
+    v.currentTime = 0
+    v.play().catch(() => {
+      v.muted = true
+      setMuted(true)
+      v.play().catch(() => {})
+    })
+    const unmute = () => {
+      v.muted = false
+      setMuted(false)
+      v.play().catch(() => {})
+    }
+    window.addEventListener('pointerdown', unmute)
+    window.addEventListener('keydown', unmute)
+    return () => {
+      window.removeEventListener('pointerdown', unmute)
+      window.removeEventListener('keydown', unmute)
+    }
+  }, [src])
+  return (
+    <div className="tv-video-stage">
+      <video ref={ref} src={src} playsInline preload="auto" />
+      {muted && <div className="tv-video-stage__hint">Ses için ekrana bir kez tıkla</div>}
+    </div>
+  )
+}
+
 function Stat({ value, label }) {
   const [bump, setBump] = useState(false)
   const prev = useRef(value)
@@ -376,6 +410,8 @@ export default function Tv() {
   const tvMode = party.party?.settings?.tv_mode || 'auto'
   const arenaLobby = !arenaOn && tvMode === 'arena'
   const gossipOn = !arenaOn && tvMode === 'overheard'
+  const videoPath = party.party?.settings?.video_h
+  const videoOn = !arenaOn && tvMode === 'video' && !!videoPath
   const lastRank =
     arena.status === 'done' && arena.winner
       ? [arena.winner, ...[...arena.order].reverse().filter((id) => id !== arena.winner)]
@@ -452,7 +488,7 @@ export default function Tv() {
 
   return (
     <div className={`tv${kingsMode ? ' tv--kings' : ''}`} onDoubleClick={toggleFull}>
-      {!full && (
+      {!full && !videoOn && (
         <button type="button" className="tv-full" onClick={toggleFull}>
           ⛶ Tam ekran yap
         </button>
@@ -507,6 +543,8 @@ export default function Tv() {
           )}
         </div>
       )}
+
+      {videoOn && <TvVideo key={party.party.settings.tv_video_at || 0} src={mediaUrl(videoPath)} />}
 
       {gossipOn && (
         <div className="tv-gossip">

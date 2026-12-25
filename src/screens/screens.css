@@ -505,3 +505,48 @@
   background: var(--snow);
   color: #0a120e;
 }
+
+/* the recap video tile and player */
+.sc-tile--video {
+  grid-column: 1 / -1;
+  min-height: 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px;
+  background: var(--g-aurora);
+  animation: sc-pulse 1.8s ease-in-out infinite;
+}
+.sc-tile--video .sc-tile__label {
+  color: #fff;
+  opacity: 0.85;
+}
+.sc-tile--video .sc-tile__title {
+  font-size: 26px;
+}
+.sc-tile__play {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0a120e;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  padding-left: 4px;
+}
+.vd-player {
+  width: 100%;
+  max-height: 72dvh;
+  border-radius: var(--r-lg);
+  background: #000;
+}
+.vd-link {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--muted);
+  padding: 8px;
+}

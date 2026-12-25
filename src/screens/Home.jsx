@@ -158,6 +158,18 @@ export default function Home() {
       </header>
 
       <div className="sc-tiles">
+        {party.party?.settings?.video_v && (
+          <button className="sc-tile sc-tile--video kn-card" onClick={() => navigate('video')}>
+            <span className="sc-tile__text">
+              <span className="sc-tile__label">Yeni</span>
+              <span className="sc-tile__title">Gecenin videosu</span>
+              <span className="sc-tile__sub">Bütün gece, bir buçuk dakikada</span>
+            </span>
+            <span className="sc-tile__play" aria-hidden="true">
+              ▶
+            </span>
+          </button>
+        )}
         {TILES.map((t) => (
           <Tile key={t.route} tile={t} party={party} />
         ))}

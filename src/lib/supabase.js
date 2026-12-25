@@ -13,6 +13,11 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   realtime: { params: { eventsPerSecond: 20 } },
 })
 
+/** Public URL of a file in the media bucket (the recap video). */
+export function mediaUrl(path) {
+  return `${SUPABASE_URL}/storage/v1/object/public/party-media/${path}`
+}
+
 /** Public URL of an uploaded photo (`path` comes from a photo row). */
 export function photoUrl(path) {
   return `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${path}`

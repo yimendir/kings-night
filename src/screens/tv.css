@@ -1380,3 +1380,29 @@
   width: calc(var(--u) * 20);
   height: calc(var(--u) * 20);
 }
+
+/* ---------- recap video on the TV ---------- */
+.tv-video-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  background: #000;
+}
+.tv-video-stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tv-video-stage__hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--u) * 3);
+  transform: translateX(-50%);
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 3);
+  border-radius: calc(var(--u) * 4);
+  background: var(--g-gold);
+  color: #2a1c02;
+  font-size: calc(var(--u) * 2.4);
+  font-weight: 800;
+  animation: tv-pulse 1.6s ease-in-out infinite;
+}

@@ -11,11 +11,13 @@ const MODES = [
   { value: 'board', label: '📸 Normal' },
   { value: 'arena', label: '⚔️ Arena' },
   { value: 'overheard', label: '👂 Overheard' },
+  { value: 'video', label: '🎬 Video' },
 ]
 const MODE_HINT = {
   auto: 'Kings oynanırken Kings, yoksa QR ve fotoğraflar.',
   arena: 'Televizyon Arena’da sabit. Dövüşler arasında bekleme ekranı durur.',
   board: 'Hep QR, fotoğraflar ve canlı hareketler. Kings başlasa da değişmez.',
+  video: 'Gecenin videosu televizyonda tam ekran oynar. Tekrar basarsan baştan başlar.',
   overheard: 'Dev bir “Ne duydun?” daveti ve canlı dedikodu sayacı. İstediğin kadar açık kalır.',
 }
 
@@ -69,14 +71,20 @@ export default function Remote() {
     <Screen title="TV kumandası" subtitle="Televizyondaki ekranı buradan yönet">
       <div className="t-label">Televizyon ne göstersin</div>
       <div className="rm-modes">
-        {MODES.map((m) => (
+        {MODES.filter((m) => m.value !== 'video' || settings.video_h).map((m) => (
           <button
             key={m.value}
             type="button"
             className="rm-mode"
             aria-pressed={mode === m.value}
             disabled={!!busy}
-            onClick={() => run('mode', () => set({ tv_mode: m.value }), 'Televizyon değişti')}
+            onClick={() =>
+              run(
+                'mode',
+                () => set(m.value === 'video' ? { tv_mode: 'video', tv_video_at: serverNow() } : { tv_mode: m.value }),
+                'Televizyon değişti',
+              )
+            }
           >
             {m.label}
           </button>
