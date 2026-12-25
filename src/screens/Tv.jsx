@@ -131,7 +131,7 @@ function useAnnouncer(mode, game, playersById, armed) {
   }, [mode, armed, turnKey, cardId, game, playersById])
 }
 
-function KingsBoard({ party, game, rows, now }) {
+function KingsBoard({ party, game, rows, now, qr }) {
   const { playersById, players } = party
   const turn = playersById[game.turnPlayerId]
   const card = game.card
@@ -208,6 +208,16 @@ function KingsBoard({ party, game, rows, now }) {
           <span className="tv-kings__chiplabel">Kart</span>
           <span className="tv-kings__chipvalue">{game.drawCount || 0}</span>
         </div>
+        {qr && (
+          <div className="tv-kings__join">
+            <span>
+              Katılmak için
+              <br />
+              okut
+            </span>
+            <img src={qr} alt="Partiye giriş QR kodu" />
+          </div>
+        )}
       </div>
 
       {rules.length > 0 && (
@@ -395,7 +405,7 @@ export default function Tv() {
   }
 
   return (
-    <div className="tv">
+    <div className={`tv${kingsMode ? ' tv--kings' : ''}`}>
       <div className="tv__glow" aria-hidden="true" />
 
       <section className="tv__join">
@@ -426,7 +436,7 @@ export default function Tv() {
           {voice !== 'off' && !armed ? '🔈 Ses için ekrana bir kez tıkla' : VOICE_LABEL[voice]}
         </button>
 
-        {kingsMode && <KingsBoard party={party} game={game} rows={rows} now={now} />}
+        {kingsMode && <KingsBoard party={party} game={game} rows={rows} now={now} qr={qr} />}
 
         {!kingsMode && (
         <div className="tv__stats">
