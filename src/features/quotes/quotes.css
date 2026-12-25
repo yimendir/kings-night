@@ -1,0 +1,347 @@
+/* Duydum. Every class starts with qt-. */
+
+.qt-gap {
+  margin-top: 16px;
+}
+
+.qt-loading {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 40dvh;
+}
+
+.qt-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---------- the pad: you type straight into the quote card ---------- */
+.kn-card.qt-pad {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 20px 16px;
+  border-radius: var(--r-xl);
+  cursor: text;
+}
+.qt-pad__mark {
+  display: block;
+  height: 40px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 96px;
+  line-height: 0.86;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.34);
+  user-select: none;
+}
+.qt-pad__area {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: #fff;
+  caret-color: #fff;
+  font-size: 24px;
+  line-height: 1.22;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.qt-pad__area::placeholder {
+  color: rgba(255, 255, 255, 0.58);
+  font-weight: 650;
+}
+.qt-pad__area:disabled {
+  opacity: 1;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.58);
+}
+.qt-pad__foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 550;
+  color: rgba(255, 255, 255, 0.78);
+}
+.qt-pad__foot > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qt-pad__count {
+  flex: none;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+}
+.qt-pad__count--low {
+  color: #fff;
+  font-weight: 750;
+}
+/* .kn-card > * would pull this back into the flow: the extra class wins */
+.qt-pad > .qt-pad__done {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  margin: -24px 0 0 -84px;
+  width: 168px;
+  height: 48px;
+  border-radius: var(--r-pill);
+  background: var(--snow);
+  color: #0a120e;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  animation: kn-pop 0.38s var(--ease) both;
+}
+
+/* ---------- who said it ---------- */
+.qt-who {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.qt-who__row {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.qt-who__row::-webkit-scrollbar {
+  display: none;
+}
+.qt-who__item {
+  flex: none;
+  width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+  transition: transform 0.15s var(--ease);
+}
+.qt-who__item:active {
+  transform: scale(0.94);
+}
+.qt-who__ring {
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  transition: border-color 0.15s;
+}
+.qt-who__item[aria-pressed='true'] .qt-who__ring {
+  border-color: var(--snow);
+}
+.qt-who__icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  line-height: 1;
+}
+.qt-who__name {
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.qt-who__item[aria-pressed='true'] .qt-who__name {
+  color: var(--text);
+}
+
+.qt-error {
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  background: rgba(240, 68, 90, 0.14);
+  color: #ff8a98;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* ---------- under the composer ---------- */
+.kn-card.qt-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.qt-stat__line {
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.qt-stat__num {
+  color: var(--gold);
+}
+
+.qt-hint {
+  padding: 0 4px;
+}
+
+.qt-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+.qt-section > .t-label {
+  padding: 0 4px;
+}
+.kn-list__row.qt-mine {
+  align-items: flex-start;
+  padding-right: 8px;
+}
+.qt-mine__text {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.qt-mine__meta {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.qt-del {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  opacity: 0.72;
+  transition: transform 0.15s var(--ease), background 0.15s;
+}
+.qt-del:active {
+  transform: scale(0.9);
+  background: var(--surface-2);
+}
+
+/* ---------- after the reveal ---------- */
+.kn-card.qt-open {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 20px;
+  animation: kn-up 0.4s var(--ease) both;
+}
+.qt-open__label {
+  color: rgba(255, 255, 255, 0.78);
+}
+.qt-open__text {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.qt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.kn-card.qt-card {
+  padding: 18px 18px 10px;
+}
+.qt-card__mark {
+  display: block;
+  height: 26px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 60px;
+  line-height: 0.9;
+  font-weight: 700;
+  user-select: none;
+}
+.qt-card__mark--gold {
+  color: var(--gold);
+}
+.qt-card__mark--berry {
+  color: var(--berry);
+}
+.qt-card__mark--pine {
+  color: var(--pine);
+}
+.qt-card__mark--frost {
+  color: var(--frost);
+}
+.qt-card__text {
+  margin-top: 4px;
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.qt-card__said {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.qt-card__foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 10px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+.qt-card__catcher {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qt-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.qt-sheet__quote {
+  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}

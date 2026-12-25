@@ -1,0 +1,138 @@
+import { Component, useEffect } from 'react'
+import { claimHost, initParty, useParty } from './lib/store.js'
+import { navigate, useRoute } from './lib/router.js'
+import { Button, Empty, Spinner, Toaster, toast } from './ui/index.jsx'
+import Festive from './ui/Festive.jsx'
+import { features } from './features/index.js'
+import Join from './screens/Join.jsx'
+import Home from './screens/Home.jsx'
+import People from './screens/People.jsx'
+import './screens/screens.css'
+
+/** One broken feature must not take the whole party app down. */
+class Boundary extends Component {
+  constructor(props) {
+    super(props)
+    this.state = { failed: false }
+  }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch(error) {
+    console.error(error)
+  }
+  componentDidUpdate(prev) {
+    if (prev.resetKey !== this.props.resetKey && this.state.failed) this.setState({ failed: false })
+  }
+  render() {
+    if (!this.state.failed) return this.props.children
+    if (this.props.silent) return null
+    return (
+      <div className="sc-center">
+        <Empty icon="🫠" title="Burada bir şey ters gitti">
+          Sayfayı yenilemek genelde çözer.
+        </Empty>
+        <div className="stack" style={{ width: '100%', maxWidth: 280 }}>
+          <Button block onClick={() => window.location.reload()}>
+            Yenile
+          </Button>
+          <Button block variant="secondary" onClick={() => navigate('home')}>
+            Ana ekrana dön
+          </Button>
+        </div>
+      </div>
+    )
+  }
+}
+
+function Centered({ children }) {
+  return <div className="sc-center">{children}</div>
+}
+
+export default function App() {
+  const { code, route, rest } = useRoute()
+  const party = useParty()
+
+  useEffect(() => {
+    if (!code) return
+    initParty(code)
+    // Host link: #/<code>/host/<key>. Remember the key on this phone, then drop it from the URL.
+    if (route === 'host' && rest[0]) {
+      const key = rest[0]
+      navigate('host', { replace: true })
+      claimHost(key).then((ok) =>
+        toast(ok ? 'Ev sahibi modu açık' : 'Bu ev sahibi linki geçersiz', { tone: ok ? 'success' : 'error' }),
+      )
+    }
+  }, [code, route, rest])
+
+  let body
+  if (!code) {
+    body = (
+      <Centered>
+        <Empty icon="🎄" title="Kings Night">
+          Partiye girmek için kapıdaki QR kodu okut.
+        </Empty>
+      </Centered>
+    )
+  } else if (party.status === 'not_found') {
+    body = (
+      <Centered>
+        <Empty icon="🔍" title="Bu parti bulunamadı">
+          Link eksik kopyalanmış olabilir. QR kodu yeniden okut.
+        </Empty>
+      </Centered>
+    )
+  } else if (party.status === 'error') {
+    body = (
+      <Centered>
+        <Empty icon="📡" title="Bağlanamadık">
+          İnternetini kontrol edip tekrar dene.
+        </Empty>
+        <Button onClick={() => window.location.reload()}>Tekrar dene</Button>
+      </Centered>
+    )
+  } else if (!party.ready || party.code !== code) {
+    body = (
+      <Centered>
+        <Spinner />
+      </Centered>
+    )
+  } else if (!party.me) {
+    // The recap stays open to people who never joined (it gets forwarded after the party).
+    const Wrapped = features.wrapped.default
+    body =
+      route === 'wrapped' && party.party.wrapped_open ? (
+        <Boundary resetKey={route}>
+          <Wrapped />
+        </Boundary>
+      ) : (
+        <Join />
+      )
+  } else {
+    const feature = features[route]
+    const Page = route === 'people' ? People : feature?.default || Home
+    body = (
+      <>
+        <Boundary resetKey={route}>
+          <Page />
+        </Boundary>
+        {Object.entries(features).map(([name, f]) =>
+          f.Overlay ? (
+            <Boundary key={name} silent>
+              <f.Overlay />
+            </Boundary>
+          ) : null,
+        )}
+      </>
+    )
+  }
+
+  return (
+    <div className="kn-app">
+      {body}
+      <Festive />
+      <Toaster />
+    </div>
+  )
+}

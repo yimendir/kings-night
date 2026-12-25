@@ -1,0 +1,503 @@
+/* Fotoğraf. Every class starts with ph-. */
+
+/* The real file inputs: invisible, but still in the layout so iOS lets the label open them. */
+.ph-file {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.ph-lock {
+  overflow: hidden;
+}
+
+.ph-gap {
+  margin-top: 16px;
+}
+
+.ph-loading {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 40dvh;
+}
+
+/* ---------- empty state: one big invitation ---------- */
+.kn-card.ph-first {
+  flex: 1;
+  min-height: 56dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 24px 22px 26px;
+  border-radius: var(--r-xl);
+  cursor: pointer;
+  transition: transform 0.15s var(--ease);
+  animation: kn-up 0.4s var(--ease) both;
+}
+.ph-first:active {
+  transform: scale(0.985);
+}
+.ph-first__icon {
+  font-size: 44px;
+  line-height: 1;
+  margin-bottom: auto;
+}
+.ph-first__text {
+  font-size: 16px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.86);
+  max-width: 30ch;
+}
+
+/* ---------- header numbers ---------- */
+.ph-stats {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 2px 0;
+}
+.ph-stack {
+  display: flex;
+  padding-bottom: 2px;
+}
+.ph-stack > * + * {
+  margin-left: -10px;
+}
+.ph-stack > * {
+  box-shadow: 0 0 0 2.5px var(--bg);
+}
+
+.ph-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 8px 8px 16px;
+  border-radius: var(--r-md);
+  background: rgba(240, 68, 90, 0.14);
+  color: #ff8a98;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: left;
+}
+.ph-alert__act {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--snow);
+  color: #0a120e;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ---------- the grid ----------
+   The newest photo spans the width. Below it, rows of equal height: each tile asks for
+   (ratio x row height) and grows by its ratio, so a row always fills the width and every photo
+   keeps its own shape. The ::after eats the free space of the last row so it is not blown up. */
+.ph-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 3px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.ph-grid::after {
+  content: '';
+  flex: 1000000 1 0px;
+}
+.ph-tile {
+  position: relative;
+  display: block;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--surface-2);
+  color: #fff;
+  transition: filter 0.15s;
+}
+.ph-tile:active {
+  filter: brightness(0.86);
+}
+.ph-tile--hero {
+  flex: 0 0 100%;
+}
+.ph-tile__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.ph-tile__img--in {
+  opacity: 1;
+}
+.ph-tile--busy .ph-tile__img--in {
+  opacity: 0.5;
+}
+.ph-tile--failed .ph-tile__img--in {
+  opacity: 0.35;
+}
+.ph-tile__state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+}
+.ph-tile--hero .ph-tile__state {
+  font-size: 14px;
+}
+.ph-tile--failed .ph-tile__state {
+  background: rgba(125, 13, 39, 0.55);
+}
+.ph-tile__retry {
+  font-size: 22px;
+  line-height: 1;
+}
+.kn-chip.ph-tile__tag {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+}
+.ph-tile__meta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 14px 13px;
+  background: linear-gradient(to top, rgba(4, 9, 6, 0.82), rgba(4, 9, 6, 0));
+  text-align: left;
+}
+.ph-tile__by {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+.ph-tile__name {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ph-tile__when {
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+}
+.ph-tile__caption {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.86);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- the dock: caption bar + the two buttons ---------- */
+.ph-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ph-dock__row {
+  display: flex;
+  gap: 10px;
+}
+.ph-shoot,
+.ph-pick {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.ph-shoot {
+  flex: 1;
+  min-width: 0;
+}
+.ph-pick {
+  flex: none;
+}
+.ph-off {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.ph-cap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  animation: kn-up 0.3s var(--ease) both;
+}
+.ph-cap__thumb {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface-3);
+  display: grid;
+  place-items: center;
+}
+.ph-cap__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ph-cap__input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 16px; /* below 16px iOS zooms the page on focus */
+  font-weight: 500;
+}
+.ph-cap__input::placeholder {
+  color: var(--faint);
+}
+.ph-cap__send {
+  flex: none;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--snow);
+  color: #0a120e;
+  font-size: 14px;
+  font-weight: 650;
+}
+.ph-cap__send:active {
+  transform: scale(0.96);
+}
+.ph-cap__timer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--g-gold);
+  transform-origin: left center;
+  animation: ph-drain 5s linear both;
+}
+@keyframes ph-drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.ph-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ph-sheet > p {
+  margin-bottom: 8px;
+}
+
+/* ---------- lightbox ---------- */
+.ph-lb {
+  position: fixed;
+  inset: 0;
+  z-index: 70; /* above the header (20) and the snow layer (60-61), below sheets (100) and toasts (300) */
+  color: #fff;
+}
+.ph-lb__dim {
+  position: absolute;
+  inset: 0;
+  background: #020503;
+  animation: kn-fade 0.2s ease both;
+}
+.ph-lb__stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none; /* the gestures are ours: no page scroll, no browser swipe */
+}
+.ph-lb__mover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  /* one cell exactly as big as the screen, so max-height: 100% on the photo means the screen */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  transition: transform 0.28s var(--ease);
+  will-change: transform;
+}
+.ph-lb__mover--drag {
+  transition: none;
+}
+.ph-lb__img {
+  grid-area: 1 / 1;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  animation: ph-lb-in 0.3s var(--ease) both;
+}
+.ph-lb__img--left {
+  animation-name: ph-lb-from-left;
+}
+.ph-lb__img--right {
+  animation-name: ph-lb-from-right;
+}
+.ph-lb__wait {
+  grid-area: 1 / 1;
+  color: rgba(255, 255, 255, 0.8);
+}
+.ph-lb__broken {
+  grid-area: 1 / 1;
+  padding: 24px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.72);
+}
+.ph-lb__broken-icon {
+  font-size: 40px;
+  margin-bottom: 10px;
+}
+@keyframes ph-lb-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes ph-lb-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-44px);
+  }
+}
+@keyframes ph-lb-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(44px);
+  }
+}
+
+/* The bars let touches through (swipes may start on them); only their buttons catch taps. */
+.ph-lb__top,
+.ph-lb__info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.ph-lb__top {
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(var(--safe-top) + 10px) 14px 28px;
+  background: linear-gradient(to bottom, rgba(2, 5, 3, 0.66), rgba(2, 5, 3, 0));
+}
+.ph-lb__info {
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 56px 18px calc(var(--safe-bottom) + 22px);
+  background: linear-gradient(to top, rgba(2, 5, 3, 0.82), rgba(2, 5, 3, 0));
+}
+.ph-lb__chrome--off {
+  opacity: 0;
+}
+.ph-lb__chrome--off .ph-lb__btn {
+  pointer-events: none;
+}
+.ph-lb__btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 17px;
+  line-height: 1;
+  pointer-events: auto;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: transform 0.15s var(--ease);
+}
+.ph-lb__btn:active {
+  transform: scale(0.9);
+}
+.ph-lb__btn--ghost {
+  visibility: hidden;
+}
+.ph-lb__count {
+  font-size: 14px;
+  font-weight: 650;
+  color: rgba(255, 255, 255, 0.86);
+}
+.ph-lb__who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ph-lb__names {
+  min-width: 0;
+}
+.ph-lb__name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ph-lb__when {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+}
+.ph-lb__caption {
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  max-height: 30dvh;
+  overflow: hidden;
+}
