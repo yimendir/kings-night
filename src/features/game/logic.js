@@ -61,9 +61,27 @@ function failed(res) {
 
 // ---------------------------------------------------------------- table
 
+let seatTouchedAt = 0
+
+/** "Masadayım" / "Ara verdim" for this phone's guest. */
 export function setSeated(inGame) {
   requireMe()
+  seatTouchedAt = Date.now()
   return api.updateMe({ in_game: !!inGame })
+}
+
+/** Did this phone just change its own seat? (Otherwise someone else took me off the table.) */
+export function seatChangedHere() {
+  return Date.now() - seatTouchedAt < 5000
+}
+
+/**
+ * The table says the turn player walked off without telling the app: take them off the table
+ * (they sit down again with "Masadayım") and move the turn on.
+ */
+export async function benchPlayer(playerId) {
+  await api.updatePlayer(playerId, { in_game: false })
+  return fixTurn()
 }
 
 export async function startGame() {
@@ -248,7 +266,7 @@ export async function sweepOutbox() {
   const now = serverNow()
   const missing = []
   for (const entry of g.outbox) {
-    if (now - entry.at < 3000) continue
+    if (!Array.isArray(entry?.events) || now - entry.at < 3000) continue
     const miss = entry.events.filter((e) => !have.has(e.onceKey))
     if (!miss.length) continue
     const tries = attempts.get(entry.id) || 0
@@ -263,6 +281,9 @@ export async function sweepOutbox() {
 export function pendingOutbox(g, onceKeys) {
   if (!g?.outbox?.length) return []
   return g.outbox.filter(
-    (entry) => (attempts.get(entry.id) || 0) < 3 && entry.events.some((e) => !onceKeys.has(e.onceKey)),
+    (entry) =>
+      Array.isArray(entry?.events) &&
+      (attempts.get(entry.id) || 0) < 3 &&
+      entry.events.some((e) => !onceKeys.has(e.onceKey)),
   )
 }

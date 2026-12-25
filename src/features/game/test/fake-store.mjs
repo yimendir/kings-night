@@ -86,8 +86,12 @@ export const api = {
     return (await api.addEvents([e]))[0] || null
   },
 
-  async updateMe(patch) {
+  async updatePlayer(id, patch) {
     await pause()
-    Object.assign(server.players.find((p) => p.id === me), patch)
+    return Object.assign(server.players.find((p) => p.id === id), patch)
+  },
+
+  updateMe(patch) {
+    return api.updatePlayer(me, patch)
   },
 }

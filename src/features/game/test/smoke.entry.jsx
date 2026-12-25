@@ -11,6 +11,7 @@ import { setParty } from './smoke.store.js'
 import { setRoute } from './smoke.router.js'
 
 globalThis.document = { body: {} }
+globalThis.window = globalThis // toast() schedules its own removal with window.setTimeout
 const T0 = Date.UTC(2026, 11, 25, 21, 0, 0)
 globalThis.__now = T0
 
@@ -94,12 +95,12 @@ has(out, 'Sıra sende', 'Kart çek', 'King’s Cup', 'Kupa boş', '54 kart kald�
 assert.deepEqual(tile(makeParty({ game: g })), { subtitle: 'Sıra sende', badge: undefined, highlight: true })
 out = screen(makeParty({ game: g, meId: 'p2' }))
 has(out, 'Deniz', 'Kart çekiyor', 'sonra sen')
-hasNot(out, 'Sırayı geç', 'Kart çek<')
+hasNot(out, 'Sırayı geç', 'Kart çek<', 'ara verdi')
 assert.deepEqual(tile(makeParty({ game: { ...g, drawCount: 7 }, meId: 'p2' })), { subtitle: 'Sıra: Deniz', badge: 7 })
 // 25 s later everyone may skip; the host always may
 globalThis.__now = T0 + R.TURN_SKIP_MS + 2000
 out = screen(makeParty({ game: g, meId: 'p2' }))
-has(out, 'Sırayı geç', 'bir süredir çekmedi', 'saniyedir bekliyoruz')
+has(out, 'Sırayı geç', 'bir süredir çekmedi', 'saniyedir bekliyoruz', 'Deniz ara verdi')
 globalThis.__now = T0
 has(screen(makeParty({ game: g, meId: 'p2', isHost: true })), 'Sırayı geç')
 // someone who is not at the table
@@ -261,9 +262,16 @@ scanDrinks(makeParty({ game: base(), events: next }))
 out = overlay(makeParty({ game: base(), meId: 'p1', events: next }))
 has(out, 'gm-alert', '>3<', 'yudum', 'Ali seni seçti', 'Mate’in Mert içti, sen de', 'Tamam')
 hasNot(out, 'Waterfall', 'Yere en son')
+// with the game screen open, a card the whole table just watched does not alert; a personal one does
+const table = [...next, drink(7, 'p1', { sips: 3, why: 'A', by: 'p2' }), drink(8, 'p1', { sips: 1, why: '6', by: null })]
+scanDrinks(makeParty({ game: base(), events: table }), { onGame: true })
+has(overlay(makeParty({ game: base(), events: table })), '>3<')
+const personal = [...table, drink(9, 'p1', { sips: 1, why: 'rule', by: 'p3', note: 'Sol elle içilir' })]
+scanDrinks(makeParty({ game: base(), events: personal }), { onGame: true })
+has(overlay(makeParty({ game: base(), events: personal })), '>4<', 'Kuralı bozdun: Sol elle içilir')
 // scanning the same log again adds nothing
-scanDrinks(makeParty({ game: base(), events: next }))
-has(overlay(makeParty({ game: base(), events: next })), '>3<')
+scanDrinks(makeParty({ game: base(), events: personal }))
+has(overlay(makeParty({ game: base(), events: personal })), '>4<')
 clearAlerts()
 assert.equal(overlay(makeParty({ game: base(), meId: 'p2', events: next })), '')
 // every reason has a line
@@ -277,6 +285,10 @@ for (const why of reasons) {
   hasNot(out, 'undefined')
   clearAlerts()
 }
+// being picked as a mate is a toast, not a drink alert
+const mated = [...next, { id: 900, kind: 'mate', ref: 'c8', player_id: 'p4', data: { mate: 'p1' }, once_key: 'mate:c8', created_at: new Date(T0).toISOString() }]
+scanDrinks(makeParty({ game: base(), events: mated }))
+assert.equal(overlay(makeParty({ game: base(), meId: 'p2', events: mated })), '')
 // a different guest on the same phone starts clean
 scanDrinks(makeParty({ game: base(), meId: 'p2', events: next }))
 assert.equal(overlay(makeParty({ game: base(), meId: 'p2', events: next })), '')
@@ -295,4 +307,5 @@ out = html(
 has(out, 'Kim içiyor?', 'Ali', 'Birini seç')
 hasNot(out, 'Deniz')
 
+setTimeout(() => process.exit(0), 10) // do not wait for toast timers
 console.log(`render ok: ${renders} states rendered, no crash, copy in place`)

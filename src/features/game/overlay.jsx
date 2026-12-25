@@ -15,7 +15,15 @@ import {
   isSeated,
   stableJitter,
 } from './rules.js'
-import { finalizeRace, fixTurn, gameOf, pendingOutbox, sweepOutbox, tapRace } from './logic.js'
+import {
+  finalizeRace,
+  fixTurn,
+  gameOf,
+  pendingOutbox,
+  seatChangedHere,
+  sweepOutbox,
+  tapRace,
+} from './logic.js'
 import { useNow } from './hooks.js'
 import { Crown } from './bits.jsx'
 import { clearAlerts, scanDrinks, useAlerts } from './alerts.js'
@@ -125,9 +133,15 @@ export function Overlay() {
   const [tappedId, setTappedId] = useState(null)
   const tapLock = useRef(null)
   const alerts = useAlerts()
+  const onGame = route === 'game'
   useEffect(() => {
-    scanDrinks(party)
-  }, [party])
+    // the overlay must never take itself down: a throw here would silence it until a reload
+    try {
+      scanDrinks(party, { onGame })
+    } catch (err) {
+      console.error(err)
+    }
+  }, [party, onGame])
 
   // ---- safety net 1: events a transition implied but nobody logged
   const onceKeys = useMemo(() => {
@@ -139,7 +153,12 @@ export function Overlay() {
   const version = party.docs?.game?.version
   useEffect(() => {
     if (!meId) return undefined
-    const pending = pendingOutbox(g, onceKeys)
+    let pending = []
+    try {
+      pending = pendingOutbox(g, onceKeys)
+    } catch (err) {
+      console.error(err)
+    }
     if (!pending.length) return undefined
     const wait = 4000 + stableJitter(meId, 4000)
     const due = Math.min(...pending.map((entry) => entry.at + wait)) - serverNow()
@@ -172,6 +191,16 @@ export function Overlay() {
   useEffect(() => {
     if (myTurn) haptic(24)
   }, [myTurn, turnAt])
+
+  // the table took me off (I walked away on my turn): say so, once
+  const seated = !!me?.in_game
+  const wasSeated = useRef(seated)
+  useEffect(() => {
+    if (wasSeated.current && !seated && meId && !seatChangedHere()) {
+      toast('Masada yoksun diye sıran geçildi. Dönünce Kings’te “Masadayım” de.', { ms: 5200 })
+    }
+    wasSeated.current = seated
+  }, [seated, meId])
 
   if (!ready || !me) return null
 

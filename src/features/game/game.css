@@ -39,6 +39,7 @@
   flex: 1;
   display: grid;
   place-items: center;
+  min-height: 50vh;
   min-height: 50dvh;
   color: var(--muted);
 }
@@ -128,12 +129,16 @@
 .gm-turn--mine .gm-hero__text {
   margin-top: 8px;
 }
+.gm-turn--mine .t-display {
+  font-size: 36px;
+  white-space: nowrap;
+}
 
 .gm-deck {
   position: relative;
   flex: none;
-  width: 100px;
-  height: 140px;
+  width: 92px;
+  height: 128px;
   margin: 6px 10px 6px 0;
   transition: transform 0.15s var(--ease);
 }
@@ -336,6 +341,7 @@
   overflow-wrap: anywhere;
 }
 .gm-pick__list {
+  max-height: 46vh;
   max-height: 46dvh;
   overflow-y: auto;
   margin: 0 -4px;

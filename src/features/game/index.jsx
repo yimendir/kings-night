@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useParty } from '../../lib/store.js'
 import { Empty, Screen, Spinner, toast } from '../../ui/index.jsx'
 import { gameOf } from './logic.js'
+import { CARDS } from './rules.js'
 import { useNow } from './hooks.js'
 import { Lobby, Table } from './table.jsx'
 import { Moment } from './moment.jsx'
@@ -58,7 +59,7 @@ export default function GameScreen() {
     <>
       {!playing ? (
         <Lobby party={party} onScore={openScore} onLegend={openLegend} />
-      ) : g.card ? (
+      ) : g.card && CARDS[g.card.rank] ? (
         <Moment key={g.card.id} party={party} g={g} now={now} />
       ) : (
         <Table party={party} g={g} now={now} onScore={openScore} onLegend={openLegend} />

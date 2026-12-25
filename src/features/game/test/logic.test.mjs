@@ -100,6 +100,18 @@ async function night(draws) {
       continue
     }
 
+    // the turn player walked off without a word: two people bench them at once
+    if (Math.random() < 0.05 && seated().length > 2) {
+      const before = g.turnPlayerId
+      const want = R.nextTurn(before, server.players)
+      const writes = server.writes
+      await Promise.all(sample(all.filter((p) => p.id !== before), 2).map((p) => p.logic.benchPlayer(before)))
+      assert.equal(server.writes, writes + 1, 'benching passes the turn once')
+      assert.ok(!seated().includes(before))
+      assert.equal(game().turnPlayerId, want)
+      continue
+    }
+
     // three people tap "skip" in the same instant: the turn moves one seat
     if (Math.random() < 0.08) {
       const before = g.turnPlayerId

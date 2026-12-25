@@ -101,8 +101,9 @@ export function Moment({ party, g, now }) {
   const isRace = def.kind === 'race'
   const result = card.result || null
 
-  // the reveal is a beat: a buzz for everyone, confetti for the fourth king
+  // the reveal is a beat: start at the top, a buzz for everyone, confetti for the fourth king
   useEffect(() => {
+    window.scrollTo(0, 0)
     if (serverNow() - card.at > 6000) return
     haptic(fourth ? [40, 60, 40, 60, 140] : 18)
     if (fourth) celebrate()

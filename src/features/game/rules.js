@@ -519,8 +519,8 @@ export function finalizeRace(doc, { drawId, taps, players, now }) {
 export function resolve(doc, { drawId, choice = {}, players = [], now = 0, rng = Math.random, force = false }) {
   const card = doc?.card
   if (!doc || doc.status !== 'playing' || !card || card.id !== drawId) return undefined
-  const def = CARDS[card.rank]
-  if (!def) return undefined
+  // a rank this build does not know (should never happen) is simply closed without an outcome
+  const def = CARDS[card.rank] || { kind: 'auto' }
 
   const seated = seatOrder(players)
   const active = new Set(seated.map((p) => p.id))

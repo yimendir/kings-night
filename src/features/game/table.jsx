@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { Avatar, Button, Card, Chip, Empty, Screen, Segment, haptic, toast } from '../../ui/index.jsx'
 import { CARDS, TURN_SKIP_MS, isSeated, matesOf, nextTurn, seatOrder } from './rules.js'
 import {
+  benchPlayer,
   drawCard,
   fixTurn,
   removeRule,
@@ -166,6 +167,7 @@ export function Table({ party, g, now, onScore, onLegend }) {
   }
   const skip = () => run(skipTurn)
   const sit = () => run(() => setSeated(true))
+  const bench = () => run(() => benchPlayer(holder.id))
 
   const report = (fn, player) =>
     run(async () => {
@@ -202,6 +204,14 @@ export function Table({ party, g, now, onScore, onLegend }) {
           Sırayı geç
         </Button>,
       )
+      // someone who walked off without saying so would stall every round: let the table bench them
+      if (holderHere && timedOut) {
+        footer.push(
+          <button key="bench" type="button" className="gm-textbtn" disabled={busy} onClick={bench}>
+            {holder.name} ara verdi
+          </button>,
+        )
+      }
     }
   }
 
@@ -258,7 +268,7 @@ export function Table({ party, g, now, onScore, onLegend }) {
           </span>
           <div className="t-h2">{kingsLine(g.kings || 0)}</div>
         </div>
-        <Crowns count={g.kings || 0} />
+        <Crowns count={g.kings || 0} size={28} />
       </Card>
 
       {g.notice && g.notice.n === g.drawCount && (
