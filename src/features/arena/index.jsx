@@ -23,6 +23,17 @@ function Controller({ party, arena }) {
   const [stale, setStale] = useState(false)
   const lastSt = useRef(Date.now())
   const lastHp = useRef(CFG.HP)
+  const admin = canRun(party)
+  const [sure, setSure] = useState(false)
+  // Two taps to end a fight, so a thumb slipping mid-fight cannot do it.
+  function endFight() {
+    if (!sure) {
+      setSure(true)
+      window.setTimeout(() => setSure(false), 2500)
+      return
+    }
+    resetArena().catch(() => toast('Bitiremedik, tekrar dene', { tone: 'error' }))
+  }
 
   useEffect(() => {
     const l = joinArena(code, {
@@ -89,7 +100,13 @@ function Controller({ party, arena }) {
           ✕
         </button>
         <span className="ar-pad__hp">{dead ? '💀 Elendin' : '🟢 Arenadasın'}</span>
-        <span className="ar-pad__tv">Televizyona bak</span>
+        {admin ? (
+          <button type="button" className={`ar-pad__end${sure ? ' ar-pad__end--sure' : ''}`} onClick={endFight}>
+            {sure ? 'Emin misin?' : 'Dövüşü bitir'}
+          </button>
+        ) : (
+          <span className="ar-pad__tv">Televizyona bak</span>
+        )}
       </div>
       {stale && <div className="ar-pad__warn">Televizyon ekranından sinyal gelmiyor. Sayfa açık mı?</div>}
       {dead ? (

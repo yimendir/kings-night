@@ -291,3 +291,17 @@
 .ar-pad__top {
   padding-top: calc(var(--safe-top) + 70px);
 }
+
+.ar-pad__end {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.ar-pad__end--sure {
+  background: var(--g-berry);
+  color: #fff;
+}
