@@ -150,7 +150,21 @@ function KingsBoard({ party, game, rows, now }) {
 
   return (
     <div className="tv-kings">
-      <div className={`tv-kings__stage tv-kings__stage--${def?.tone || 'pine'}`} key={card ? card.id : `t${game.turnAt}`}>
+      <div className="tv-turn" key={`t${game.turnAt}`}>
+        <Avatar player={turn} size={120} className="tv-turn__avatar" />
+        <div className="tv-turn__text">
+          <div className="tv-turn__label">Sıra</div>
+          <div className="tv-turn__name">{turn?.name || 'Masa hazır'}</div>
+        </div>
+        {next && (
+          <div className="tv-turn__next">
+            <div className="tv-turn__label">Sonra</div>
+            <div className="tv-turn__nextname">{next.name}</div>
+          </div>
+        )}
+      </div>
+
+      <div className={`tv-kings__stage tv-kings__stage--${def?.tone || 'night'}`} key={card ? card.id : 'wait'}>
         {card ? (
           <>
             <div className={`tv-playcard${red ? ' tv-playcard--red' : ''}`}>
@@ -166,14 +180,10 @@ function KingsBoard({ party, game, rows, now }) {
             </div>
           </>
         ) : (
-          <>
-            <Avatar player={turn} size={120} className="tv-kings__avatar" />
-            <div className="tv-kings__text">
-              <div className="tv-kings__label">Sıra</div>
-              <div className="tv-kings__big">{turn?.name || 'Masa hazır'}</div>
-              <div className="tv-kings__desc">Kartını çek. Herkes seni bekliyor.</div>
-            </div>
-          </>
+          <div className="tv-kings__text">
+            <div className="tv-kings__label">Kart bekleniyor</div>
+            <div className="tv-kings__desc">{turn?.name || 'Sıradaki'} kartını çekecek. Herkes onu bekliyor.</div>
+          </div>
         )}
       </div>
 
@@ -188,18 +198,6 @@ function KingsBoard({ party, game, rows, now }) {
             ))}
           </span>
         </div>
-        {card && turn && (
-          <div className="tv-kings__chip">
-            <span className="tv-kings__chiplabel">Sıra</span>
-            <span className="tv-kings__chipvalue">{turn.name}</span>
-          </div>
-        )}
-        {next && (
-          <div className="tv-kings__chip">
-            <span className="tv-kings__chiplabel">Sonra</span>
-            <span className="tv-kings__chipvalue">{next.name}</span>
-          </div>
-        )}
         {qm && (
           <div className="tv-kings__chip">
             <span className="tv-kings__chiplabel">Question master</span>

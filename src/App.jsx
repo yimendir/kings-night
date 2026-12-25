@@ -69,7 +69,10 @@ export default function App() {
 
   // Remote refresh: when the hosts' side announces a newer build than the one this page runs,
   // reload once. Guarded so a cached page can never loop, and never while this phone is on stage.
-  const wanted = Number(party.party?.settings?.build) || 0
+  const wanted = Math.max(
+    Number(party.party?.settings?.build) || 0,
+    route === 'tv' ? Number(party.party?.settings?.tv_build) || 0 : 0,
+  )
   const singing = party.docs?.karaoke?.data?.current?.playerId === party.me?.id && !!party.me
   useEffect(() => {
     const mine = Number(import.meta.env.VITE_BUILD) || 0

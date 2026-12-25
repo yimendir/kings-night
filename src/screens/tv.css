@@ -840,3 +840,79 @@
 .tv-kings__avatar.kn-avatar {
   font-size: calc(var(--u) * 5.6);
 }
+
+/* ---------- the turn, always the biggest thing in Kings mode ---------- */
+.tv-turn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2.4);
+  padding: calc(var(--u) * 2) calc(var(--u) * 2.6);
+  border-radius: calc(var(--u) * 3);
+  background: var(--g-pine);
+  animation: tv-stage 0.7s var(--ease) both;
+}
+.tv-turn__avatar {
+  --size: calc(var(--u) * 10) !important;
+  border: calc(var(--u) * 0.45) solid rgba(255, 255, 255, 0.9);
+  animation: tv-pulse 2.4s ease-in-out infinite;
+}
+.tv-turn__avatar.kn-avatar {
+  font-size: calc(var(--u) * 5.2);
+}
+.tv-turn__text {
+  flex: 1;
+  min-width: 0;
+}
+.tv-turn__label {
+  font-size: calc(var(--u) * 1.6);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.tv-turn__name {
+  font-size: calc(var(--u) * 8.4);
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tv-turn__next {
+  flex: none;
+  text-align: right;
+  padding-left: calc(var(--u) * 2);
+  border-left: 1px solid rgba(255, 255, 255, 0.28);
+}
+.tv-turn__nextname {
+  font-size: calc(var(--u) * 3);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+/* the card sits under it, a size down */
+.tv-kings__stage--night {
+  background: rgba(19, 29, 24, 0.92);
+  border: 1px solid var(--line);
+}
+.tv-kings .tv-kings__stage {
+  flex: none;
+  padding: calc(var(--u) * 1.6) calc(var(--u) * 2.2);
+}
+.tv-kings .tv-kings__big {
+  font-size: calc(var(--u) * 4);
+}
+.tv-kings .tv-kings__desc {
+  font-size: calc(var(--u) * 1.7);
+  -webkit-line-clamp: 2;
+}
+.tv-kings .tv-playcard {
+  width: calc(var(--u) * 7.4);
+}
+.tv-kings .tv-playcard__rank {
+  font-size: calc(var(--u) * 4);
+}
+.tv-kings .tv-playcard__suit {
+  font-size: calc(var(--u) * 2);
+}
