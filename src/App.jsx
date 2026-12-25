@@ -7,6 +7,7 @@ import { features } from './features/index.js'
 import Join from './screens/Join.jsx'
 import Home from './screens/Home.jsx'
 import People from './screens/People.jsx'
+import Tv from './screens/Tv.jsx'
 import './screens/screens.css'
 
 /** One broken feature must not take the whole party app down. */
@@ -97,6 +98,13 @@ export default function App() {
       <Centered>
         <Spinner />
       </Centered>
+    )
+  } else if (route === 'tv') {
+    // The big screen in the room: read-only, no login.
+    body = (
+      <Boundary resetKey={route}>
+        <Tv />
+      </Boundary>
     )
   } else if (!party.me) {
     // The recap stays open to people who never joined (it gets forwarded after the party).
