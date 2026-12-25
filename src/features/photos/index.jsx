@@ -316,7 +316,7 @@ export default function PhotosScreen() {
 
   if (!ready) {
     return (
-      <Screen title="Fotoğraf">
+      <Screen title="Parti galerisi">
         {status === 'error' ? (
           <Empty icon="📡" title="Arşive ulaşamadık">
             <p>Bağlantını kontrol et, sonra tekrar dene.</p>
@@ -374,7 +374,7 @@ export default function PhotosScreen() {
   )
 
   return (
-    <Screen title="Fotoğraf" subtitle={subtitle} footer={dock}>
+    <Screen title="Parti galerisi" subtitle={subtitle} footer={dock}>
       {cells.length === 0 ? (
         <label htmlFor={me ? CAMERA_ID : undefined} className="kn-card kn-card--aurora ph-first">
           <span className="ph-first__icon" aria-hidden="true">

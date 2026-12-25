@@ -12,11 +12,14 @@ const TILES = [
   {
     route: 'photos',
     icon: '📸',
-    label: 'Fotoğraf',
-    title: 'Buraya fotoğraf ekle',
+    label: 'Fotoğraflar',
+    title: 'Parti galerisi',
     kind: 'spot',
-    sub: 'Çek, herkesin telefonuna anında düşsün',
-    cta: '📸 Fotoğraf çek',
+    sub: (party) =>
+      party.photos.length
+        ? `Şu an ${party.photos.length} fotoğraf var. Gör, beğen, seninkini ekle.`
+        : 'Henüz fotoğraf yok. İlkini sen ekle.',
+    cta: '📸 Fotoğraf ekle',
   },
   { route: 'feed', icon: '⚡', title: 'Canlı akış', tone: 'night', kind: 'live', fallback: 'Fotoğraflar ve yazılanlar, anında' },
   { route: 'missions', icon: '🎯', title: 'Görevim', tone: 'berry', fallback: 'Sadece senin bildiğin', cta: 'Görevini aç' },
@@ -47,7 +50,8 @@ function Tile({ tile, party }) {
   ]
     .filter(Boolean)
     .join(' ')
-  const badge = info.badge != null && info.badge !== '' && info.badge !== 0 ? info.badge : null
+  const badge =
+    tile.kind !== 'spot' && info.badge != null && info.badge !== '' && info.badge !== 0 ? info.badge : null
   return (
     <button className={classes} onClick={() => navigate(tile.route)}>
       <span className="sc-tile__top">
@@ -59,7 +63,9 @@ function Tile({ tile, party }) {
       <span className="sc-tile__text">
         {tile.label && <span className="sc-tile__label">{tile.label}</span>}
         <span className="sc-tile__title">{tile.title}</span>
-        <span className="sc-tile__sub">{tile.sub || info.subtitle || tile.fallback}</span>
+        <span className="sc-tile__sub">
+          {(typeof tile.sub === 'function' ? tile.sub(party) : tile.sub) || info.subtitle || tile.fallback}
+        </span>
         {tile.cta && <span className="sc-tile__cta">{tile.cta}</span>}
       </span>
     </button>
