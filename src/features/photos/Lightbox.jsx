@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Avatar, Spinner } from '../../ui/index.jsx'
 import { ago } from './logic.js'
+import { PhotoSocial } from '../feed/social.jsx'
 
 const SWIPE_X = 56 // px sideways before a swipe counts
 const SWIPE_Y = 96 // px down before it closes
@@ -208,6 +209,7 @@ export default function Lightbox({ photos, index, srcOf, playersById, now, canDe
           </div>
         </div>
         {photo.caption && <p className="ph-lb__caption">{photo.caption}</p>}
+        <PhotoSocial photoId={photo.id} />
       </div>
     </div>,
     document.body,

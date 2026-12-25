@@ -8,11 +8,11 @@ import { navigate, useRoute } from '../../lib/router.js'
 import { Avatar, Button, Empty, Screen, haptic, toast } from '../../ui/index.jsx'
 import './feed.css'
 
-const EMOJIS = ['❤️', '😂', '🔥', '🥂', '🎅']
+export const EMOJIS = ['❤️', '😂', '🔥', '🥂', '🎅']
 const TEXT_MAX = 200
 const MAX_ITEMS = 80
 
-function ago(iso) {
+export function ago(iso) {
   const s = Math.max(0, (serverNow() - new Date(iso).getTime()) / 1000)
   if (s < 45) return 'az önce'
   if (s < 3600) return `${Math.max(1, Math.round(s / 60))} dk önce`
@@ -76,7 +76,7 @@ function writeSeen(code, iso) {
   }
 }
 
-function Reactions({ target, bag, meId }) {
+export function Reactions({ target, bag, meId }) {
   const [busy, setBusy] = useState(false)
   async function toggle(emoji) {
     if (busy) return
@@ -108,6 +108,22 @@ function Reactions({ target, bag, meId }) {
           </button>
         )
       })}
+    </div>
+  )
+}
+
+/** "❤️ Deniz, Ali · 🔥 Berra": everyone can see who reacted with what. */
+export function ReactWho({ bag, playersById }) {
+  const groups = EMOJIS.filter((e) => bag?.[e]?.length)
+  if (!groups.length) return null
+  return (
+    <div className="fd-who">
+      {groups.map((emoji) => (
+        <span className="fd-who__group" key={emoji}>
+          <span>{emoji}</span>
+          {bag[emoji].map((id) => playersById[id]?.name || 'Biri').join(', ')}
+        </span>
+      ))}
     </div>
   )
 }
@@ -234,6 +250,7 @@ function Item({ item, feed, party }) {
       )}
 
       <Reactions target={item.key} bag={bag} meId={me.id} />
+      <ReactWho bag={bag} playersById={playersById} />
       <Comments target={item.key} list={list} playersById={playersById} meId={me.id} isHost={isHost} />
     </article>
   )
