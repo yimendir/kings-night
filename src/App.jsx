@@ -67,6 +67,33 @@ export default function App() {
     }
   }, [code, route, rest])
 
+  // Remote refresh: when the hosts' side announces a newer build than the one this page runs,
+  // reload once. Guarded so a cached page can never loop, and never while this phone is on stage.
+  const wanted = Number(party.party?.settings?.build) || 0
+  const singing = party.docs?.karaoke?.data?.current?.playerId === party.me?.id && !!party.me
+  useEffect(() => {
+    const mine = Number(import.meta.env.VITE_BUILD) || 0
+    if (!wanted || !mine || wanted <= mine || singing) return undefined
+    let last = 0
+    try {
+      last = Number(window.sessionStorage.getItem('kn:reloaded')) || 0
+    } catch {
+      /* private mode */
+    }
+    if (Date.now() - last < 90000) return undefined
+    toast('Yeni sürüm yükleniyor')
+    const t = window.setTimeout(async () => {
+      try {
+        window.sessionStorage.setItem('kn:reloaded', String(Date.now()))
+        await fetch(window.location.pathname, { cache: 'reload' })
+      } catch {
+        /* reload anyway */
+      }
+      window.location.reload()
+    }, 1500)
+    return () => window.clearTimeout(t)
+  }, [wanted, singing])
+
   let body
   if (!code) {
     body = (
