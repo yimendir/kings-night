@@ -115,7 +115,7 @@ export const SOLO_POOL = [
   A('a02', 'Masadaki en güzel şeyi çek, arşive ekle.', 15, 'photo'),
   A('a03', 'Bir kadeh tokuşturma anını yakala, arşive ekle.', 20, 'photo'),
   A('a04', 'Duyduğun bir cümleyi yaz.', 15, 'quote'),
-  A('a05', "Bu gece duyduğun en iyi lafı Duydum'a ekle.", 15, 'quote'),
+  A('a05', "Bu gece duyduğun en iyi lafı Overheard'a ekle.", 15, 'quote'),
   A('a06', "Kings'te bir kart çek.", 10, 'draw'),
 ]
 

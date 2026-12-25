@@ -152,7 +152,7 @@ function Composer({ me, players }) {
           rows={3}
           value={text}
           maxLength={TEXT_MAX}
-          placeholder={me ? 'Az önce ne duydun?' : 'Yazmak için önce partiye katıl'}
+          placeholder={me ? 'Ne duydun? Dedikoduyu buraya yaz' : 'Yazmak için önce partiye katıl'}
           aria-label="Duyduğun cümle"
           disabled={!me}
           readOnly={busy}
@@ -310,7 +310,7 @@ export default function QuotesScreen() {
 
   if (!ready) {
     return (
-      <Screen title="Duydum">
+      <Screen title="Overheard">
         {status === 'error' ? (
           <Empty icon="📡" title="Bağlanamadık">
             <p>Bağlantını kontrol et, sonra tekrar dene.</p>
@@ -355,8 +355,8 @@ export default function QuotesScreen() {
 
   return (
     <Screen
-      title="Duydum"
-      subtitle={revealed ? `Perde açıldı · ${total} cümle` : 'Duyduğunu yaz, gece sonunda açılır'}
+      title="Overheard"
+      subtitle={revealed ? `Perde açıldı · ${total} cümle` : 'Dedikoduları buraya yaz, gece sonunda açılır'}
     >
       {revealed && (
         <Segment

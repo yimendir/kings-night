@@ -406,7 +406,7 @@ function Quote({ slide }) {
 function QuotesAll({ slide }) {
   return (
     <section className="wr-slide wr-slide--list">
-      <div className="wr-eyebrow">Duydum</div>
+      <div className="wr-eyebrow">Overheard</div>
       <h2 className="wr-h1">Hepsi · {fmt(slide.total)} söz</h2>
       <div className="wr-scroll">
         {slide.quotes.map((quote) => (

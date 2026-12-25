@@ -150,9 +150,9 @@
 .sc-tile.kn-card--gold {
   color: #2a1c02;
 }
-.sc-tile--wide {
+.sc-tile--hero {
   grid-column: 1 / -1;
-  min-height: 176px;
+  min-height: 168px;
   padding: 20px;
 }
 .sc-tile__top {
@@ -165,7 +165,7 @@
   font-size: 30px;
   line-height: 1;
 }
-.sc-tile--wide .sc-tile__icon {
+.sc-tile--hero .sc-tile__icon {
   font-size: 38px;
 }
 .sc-tile__text {
@@ -179,7 +179,7 @@
   letter-spacing: -0.03em;
   line-height: 1.1;
 }
-.sc-tile--wide .sc-tile__title {
+.sc-tile--hero .sc-tile__title {
   font-size: 32px;
 }
 .sc-tile__sub {
@@ -246,40 +246,149 @@
   }
 }
 
-.sc-tile--short {
+/* call-to-action pill inside a tile */
+.sc-tile__cta {
+  align-self: flex-start;
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: #fff;
+  color: #0a120e;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.sc-tile__cta::after {
+  content: '›';
+  font-size: 16px;
+  line-height: 1;
+}
+.sc-tile.kn-card--gold .sc-tile__cta {
+  background: #2a1c02;
+  color: #ffe7a6;
+}
+.sc-tile__label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* photo spotlight: dark stage, gold frame, one obvious action */
+.sc-tile--spot {
+  grid-column: 1 / -1;
+  min-height: 0;
+  padding: 20px;
+  flex-direction: row-reverse;
+  align-items: stretch;
+  gap: 12px;
+  border: 2px solid transparent;
+  background:
+    radial-gradient(90% 130% at 100% 0%, rgba(243, 197, 97, 0.34), rgba(243, 197, 97, 0) 62%) padding-box,
+    linear-gradient(135deg, #1a241f, #0f1713) padding-box,
+    var(--g-gold) border-box;
+  box-shadow:
+    0 0 0 4px rgba(243, 197, 97, 0.1),
+    0 22px 44px -22px rgba(243, 197, 97, 0.55);
+  animation: sc-glow 3.4s ease-in-out infinite;
+}
+.sc-tile--spot .sc-tile__top {
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.sc-tile--spot .sc-tile__icon {
+  font-size: 46px;
+  filter: drop-shadow(0 8px 16px rgba(243, 197, 97, 0.45));
+}
+.sc-tile--spot .sc-tile__text {
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+}
+.sc-tile--spot .sc-tile__title {
+  font-size: 25px;
+}
+.sc-tile--spot .sc-tile__cta {
+  background: var(--g-gold);
+  color: #2a1c02;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14.5px;
+  margin-top: 12px;
+}
+
+/* slim full-width rows: the live feed and the recap */
+.sc-tile--live,
+.sc-tile--row {
+  grid-column: 1 / -1;
   min-height: 0;
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
   gap: 14px;
-  padding: 16px 18px;
+  padding: 15px 18px;
   border: 1px solid var(--line);
 }
-.sc-tile--short .sc-tile__top {
-  flex-direction: row-reverse;
-  align-items: center;
+.sc-tile--live .sc-tile__top,
+.sc-tile--row .sc-tile__top {
   order: 2;
   margin-left: auto;
+  align-items: center;
 }
-.sc-tile--short .sc-tile__icon {
+.sc-tile--live .sc-tile__icon {
   display: none;
 }
-.sc-tile--short .sc-tile__text {
+.sc-tile--live .sc-tile__text,
+.sc-tile--row .sc-tile__text {
   min-width: 0;
 }
-.sc-tile--short .sc-tile__text::before {
+.sc-tile--live .sc-tile__text::before {
   content: '⚡ CANLI';
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--gold);
 }
-.sc-tile--short .sc-tile__title {
-  font-size: 22px;
+.sc-tile--live .sc-tile__title {
+  font-size: 21px;
 }
-.sc-tile--short .sc-tile__sub {
+.sc-tile--live .sc-tile__sub,
+.sc-tile--row .sc-tile__sub {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 62vw;
+  max-width: 64vw;
+}
+.sc-tile--row .sc-tile__title {
+  font-size: 17px;
+}
+.sc-tile--row .sc-tile__icon {
+  font-size: 24px;
+}
+.sc-tile--locked {
+  background: transparent;
+  color: var(--muted);
+}
+.sc-tile--locked .sc-tile__title {
+  color: var(--muted);
+}
+
+@keyframes sc-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 4px rgba(243, 197, 97, 0.1),
+      0 22px 44px -22px rgba(243, 197, 97, 0.55);
+  }
+  50% {
+    box-shadow:
+      0 0 0 6px rgba(243, 197, 97, 0.2),
+      0 22px 50px -18px rgba(243, 197, 97, 0.75);
+  }
 }

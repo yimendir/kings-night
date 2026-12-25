@@ -5,13 +5,23 @@ import { Avatar, Button, Sheet, toast } from '../ui/index.jsx'
 import { features } from '../features/index.js'
 import { ProfileFields } from './Join.jsx'
 
+// Order is the hierarchy: the game, then the one thing everyone should do (add a photo), then the
+// live stream of it, then the two personal ones, and the locked recap last and smallest.
 const TILES = [
-  { route: 'game', icon: '🃏', title: 'Kings', tone: 'pine', wide: true, fallback: 'Kart çek, kurala uy' },
-  { route: 'feed', icon: '⚡', title: 'Canlı akış', tone: 'night', wide: true, short: true, fallback: 'Fotoğraflar ve yazılanlar, anında' },
-  { route: 'missions', icon: '🎯', title: 'Görevim', tone: 'berry', fallback: 'Sadece senin bildiğin' },
-  { route: 'photos', icon: '📸', title: 'Fotoğraf', tone: 'frost', fallback: 'Çek, arşive düşsün' },
-  { route: 'quotes', icon: '💬', title: 'Duydum', tone: 'gold', fallback: 'Bir cümle yakala' },
-  { route: 'wrapped', icon: '🎁', title: 'Wrapped', tone: 'night', fallback: 'Gece sonunda açılır' },
+  { route: 'game', icon: '🃏', title: 'Kings', tone: 'pine', kind: 'hero', fallback: 'Kart çek, kurala uy' },
+  {
+    route: 'photos',
+    icon: '📸',
+    label: 'Fotoğraf',
+    title: 'Buraya fotoğraf ekle',
+    kind: 'spot',
+    sub: 'Çek, herkesin telefonuna anında düşsün',
+    cta: '📸 Fotoğraf çek',
+  },
+  { route: 'feed', icon: '⚡', title: 'Canlı akış', tone: 'night', kind: 'live', fallback: 'Fotoğraflar ve yazılanlar, anında' },
+  { route: 'missions', icon: '🎯', title: 'Görevim', tone: 'berry', fallback: 'Sadece senin bildiğin', cta: 'Görevini aç' },
+  { route: 'quotes', icon: '👂', title: 'Overheard', tone: 'gold', sub: 'Dedikoduları buraya yaz', cta: 'Yaz' },
+  { route: 'wrapped', icon: '🔒', openIcon: '🎁', title: 'Wrapped', tone: 'night', kind: 'row', fallback: 'Gece sonunda açılır' },
 ]
 
 function tileInfo(route, party) {
@@ -25,21 +35,32 @@ function tileInfo(route, party) {
 
 function Tile({ tile, party }) {
   const info = tileInfo(tile.route, party)
-  const tone = tile.route === 'wrapped' && party.party?.wrapped_open ? 'aurora' : tile.tone
+  const wrappedOpen = tile.route === 'wrapped' && party.party?.wrapped_open
+  const tone = wrappedOpen ? 'aurora' : tile.tone
+  const classes = [
+    'sc-tile',
+    'kn-card',
+    tone && `kn-card--${tone}`,
+    tile.kind && `sc-tile--${tile.kind}`,
+    tile.kind === 'row' && !wrappedOpen && 'sc-tile--locked',
+    info.highlight && 'sc-tile--pulse',
+  ]
+    .filter(Boolean)
+    .join(' ')
+  const badge = info.badge != null && info.badge !== '' && info.badge !== 0 ? info.badge : null
   return (
-    <button
-      className={`sc-tile kn-card kn-card--${tone}${tile.wide ? ' sc-tile--wide' : ''}${tile.short ? ' sc-tile--short' : ''}${info.highlight ? ' sc-tile--pulse' : ''}`}
-      onClick={() => navigate(tile.route)}
-    >
+    <button className={classes} onClick={() => navigate(tile.route)}>
       <span className="sc-tile__top">
         <span className="sc-tile__icon" aria-hidden="true">
-          {tile.icon}
+          {wrappedOpen ? tile.openIcon : tile.icon}
         </span>
-        {info.badge != null && info.badge !== '' && <span className="kn-chip kn-chip--glass">{info.badge}</span>}
+        {badge != null && <span className="kn-chip kn-chip--glass">{badge}</span>}
       </span>
       <span className="sc-tile__text">
+        {tile.label && <span className="sc-tile__label">{tile.label}</span>}
         <span className="sc-tile__title">{tile.title}</span>
-        <span className="sc-tile__sub">{info.subtitle || tile.fallback}</span>
+        <span className="sc-tile__sub">{tile.sub || info.subtitle || tile.fallback}</span>
+        {tile.cta && <span className="sc-tile__cta">{tile.cta}</span>}
       </span>
     </button>
   )
