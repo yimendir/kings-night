@@ -12,6 +12,9 @@ import Remote from './screens/Remote.jsx'
 import Video from './screens/Video.jsx'
 import './screens/screens.css'
 
+// After the party (settings.ended) the games close; the gallery, the video and Wrapped stay.
+const CLOSED_AFTER = ['game', 'missions', 'arena', 'feed', 'quotes']
+
 /** One broken feature must not take the whole party app down. */
 class Boundary extends Component {
   constructor(props) {
@@ -150,7 +153,8 @@ export default function App() {
         <Join />
       )
   } else {
-    const feature = features[route]
+    const ended = !!party.party.settings?.ended
+    const feature = ended && CLOSED_AFTER.includes(route) ? null : features[route]
     const Page =
       route === 'people' ? People : route === 'remote' ? Remote : route === 'video' ? Video : feature?.default || Home
     body = (
@@ -159,7 +163,7 @@ export default function App() {
           <Page />
         </Boundary>
         {Object.entries(features).map(([name, f]) =>
-          f.Overlay ? (
+          f.Overlay && !(ended && CLOSED_AFTER.includes(name)) ? (
             <Boundary key={name} silent>
               <f.Overlay />
             </Boundary>

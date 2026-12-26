@@ -189,6 +189,21 @@ export default function Remote() {
         {party.party?.wrapped_open ? 'Wrapped’i kapat' : 'Wrapped’i herkese aç'}
       </Button>
 
+      <div className="t-label">Parti bitti modu</div>
+      <p className="t-small t-muted">
+        {settings.ended
+          ? 'Oyunlar kapalı. Telefonlarda yalnızca galeri, video ve Wrapped var.'
+          : 'Açarsan Kings, Arena, görevler, canlı akış ve Overheard kapanır. Galeri, video ve Wrapped kalır.'}
+      </p>
+      <Button
+        block
+        variant="secondary"
+        loading={busy === 'ended'}
+        onClick={() => run('ended', () => set({ ended: !settings.ended }), settings.ended ? 'Oyunlar yeniden açıldı' : 'Oyunlar kapandı')}
+      >
+        {settings.ended ? 'Oyunları yeniden aç' : 'Oyunları kapat'}
+      </Button>
+
       <Button block variant="ghost" onClick={() => navigate('host')}>
         Ev sahibi paneline git
       </Button>

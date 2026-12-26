@@ -37,6 +37,9 @@ const TILES = [
   { route: 'wrapped', icon: '🔒', openIcon: '🎁', title: 'Wrapped', tone: 'night', kind: 'half', fallback: 'Gece sonunda açılır' },
 ]
 
+// What is left on the home screen once the party is over.
+const AFTER = ['photos', 'wrapped']
+
 /** ms until the hosts open the card game (0 once it is time, or when no time is set). */
 function kingsWait(party) {
   const at = party.party?.settings?.kings_at
@@ -140,6 +143,10 @@ export default function Home() {
     return () => window.clearInterval(t)
   }, [counting])
   const here = players.filter((p) => online.includes(p.id)).length
+  const ended = !!party.party?.settings?.ended
+  const tiles = ended
+    ? TILES.filter((t) => AFTER.includes(t.route)).map((t) => (t.route === 'wrapped' ? { ...t, kind: 'wide', label: 'Gecenin özeti' } : t))
+    : TILES
 
   return (
     <div className="sc-home kn-fadein">
@@ -157,6 +164,13 @@ export default function Home() {
         </button>
       </header>
 
+      {ended && (
+        <div className="sc-ended">
+          <span className="sc-ended__title">Parti bitti, gece burada duruyor</span>
+          <span className="sc-ended__sub">Fotoğrafları, videoyu ve Wrapped kartını telefonuna indirebilirsin.</span>
+        </div>
+      )}
+
       <div className="sc-tiles">
         {party.party?.settings?.video_v && (
           <button className="sc-tile sc-tile--video kn-card" onClick={() => navigate('video')}>
@@ -170,7 +184,7 @@ export default function Home() {
             </span>
           </button>
         )}
-        {TILES.map((t) => (
+        {tiles.map((t) => (
           <Tile key={t.route} tile={t} party={party} />
         ))}
         {isHost && (
